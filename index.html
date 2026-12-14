@@ -575,7 +575,7 @@ function sessionStatus(){
 }
 function sessionBadge(){
   var s=sessionStatus();
-  return '<div class="sessionwrap"><div class="sessionbadge'+(s.active?' active':'')+'" id="sessionbadge" title="Lakshitha trading session (Colombo)"><span class="sdot"></span><span class="clock">🕖</span><span>TRADING SESSION: <span class="stime">7:00 PM – 10:00 PM</span></span><span class="sstat" id="sessionstat">'+s.text+'</span></div><div class="focustimes"><b>19:00–20:00</b> — Gold + WTI focus karanna<br><b>20:00–22:00</b> — NAS100 + US500 focus karanna</div></div>';
+  return '<div class="sessionwrap"><div class="sessionbadge'+(s.active?' active':'')+'" id="sessionbadge" title="Lakshitha trading session (Colombo)"><span class="sdot"></span><span class="clock">🕖</span><span>TRADING SESSION: <span class="stime">7:00 PM – 10:00 PM</span></span><span class="sstat" id="sessionstat">'+s.text+'</span></div><div class="focustimes"><b>19:00–20:00</b> — FOCUS: GOLD + WTI<br><b>20:00–22:00</b> — FOCUS: NAS100 + US500</div></div>';
 }
 setInterval(function(){var b=document.getElementById('sessionbadge'),t=document.getElementById('sessionstat');if(b&&t){var s=sessionStatus();t.textContent=s.text;b.classList.toggle('active',s.active);}},1000);
 /* ---------- page ---------- */
