@@ -168,7 +168,7 @@ header{border-bottom:1px solid rgba(59,130,246,.35);box-shadow:0 10px 30px rgba(
 .dlbtn:hover,.closebtn:hover{box-shadow:0 12px 32px rgba(37,99,235,.65),inset 0 0 0 1px rgba(255,255,255,.35)}
 .dlbtn::after,.closebtn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.4s ease-in-out infinite}
 @keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-.notice,.risk{border-radius:16px;box-shadow:0 8px 24px rgba(245,158,11,.12)}
+.notice,.risk .med{background:rgba(251,191,36,.2);color:#fde68a;border-radius:999px;padding:.05rem .5rem;font-size:.72rem;font-weight:700;white-space:nowrap}.risk .done{background:rgba(34,197,94,.18);color:#4ade80;border-radius:999px;padding:.05rem .5rem;font-size:.72rem;font-weight:700;white-space:nowrap}.risk .afpline{display:block;font-size:.8rem;color:var(--dim);margin-top:.15rem}.risk .riskitem{display:block;width:100%;text-align:left;font-size:.875rem;line-height:1.45;padding:.2rem 0}.risk .riskempty{font-size:.85rem;color:var(--dim);margin:.2rem 0}.risk .preddir{flex-wrap:wrap}.risk{border-radius:16px;box-shadow:0 8px 24px rgba(245,158,11,.12)}
 .card,.list,.calwrap,.empty{background:linear-gradient(165deg,rgba(59,130,246,.09),rgba(14,22,38,0) 55%),var(--surface);border:1px solid rgba(96,150,250,.28);box-shadow:0 14px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .card:hover{transform:translateY(-2px);border-color:rgba(96,150,250,.55);box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 24px rgba(59,130,246,.18)}
 .grid4 .card{animation:rise .5s ease-out both}
@@ -231,7 +231,6 @@ function effColor(e){return e==="Bullish"?"#4ade80":e==="Bearish"?"#f87171":"#fb
 function scoreEffect(score,label){var t=(label||"").toLowerCase();if(t.indexOf("bull")>=0)return"Bullish";if(t.indexOf("bear")>=0)return"Bearish";if(score!=null&&score>=15)return"Bullish";if(score!=null&&score<=-15)return"Bearish";return"Neutral"}
 function effIcon(e){return e==="Bullish"?"↗":e==="Bearish"?"↘":"—"}
 function chips(effects){if(!effects)return"";var out=[];MARKETS.forEach(function(m){var e=effects[m.key];if(e)out.push('<span class="chip '+e+'">'+m.name+" "+effIcon(e)+" "+e+"</span>")});return out.length?'<div class="chips">'+out.join("")+"</div>":""}
-function predChips(dirs,compact){if(!dirs)return"";var pairs=[["gold","Gold"],["nas100","NAS100"],["us500","US500"],["wti","WTI"]];var out=pairs.map(function(p){var e=dirs[p[0]]||"Neutral";var icon=e==="Bullish"?"▲":e==="Bearish"?"▼":"●";return '<span class="chip '+e+'">'+p[1]+" "+icon+" "+e+"</span>"});return '<div class="preddir'+(compact?" compact":"")+'"><span class="pdlabel">Prediction direction එක:</span>'+out.join("")+"</div>"}
 function fmt(n){return Number(n).toLocaleString("en-US")}
 function fmt2(n){return Number(n).toLocaleString("en-US",{maximumFractionDigits:2})}
 
@@ -308,20 +307,60 @@ function marketCard(m){
   }
   return h+"</section>";
 }
+function predChips(dirs,compact,label){if(!dirs)return"";var pairs=[["gold","Gold"],["nas100","NAS100"],["us500","US500"],["wti","WTI"]];var out=pairs.map(function(p){var e=dirs[p[0]]||dirs[p[0]==="nas100"?"nas":p[0]]||"Neutral";if(["Bullish","Bearish","Neutral"].indexOf(e)<0)e="Neutral";var icon=e==="Bullish"?"▲":e==="Bearish"?"▼":"●";return '<span class="chip '+e+'">'+p[1]+" "+icon+" "+e+"</span>"});return '<div class="preddir'+(compact?" compact":"")+'"><span class="pdlabel">'+esc(label||"Prediction direction එක:")+'</span>'+out.join("")+"</div>"}
+function colomboParts(iso){var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(iso));var o={};parts.forEach(function(p){o[p.type]=p.value});o.date=o.year+"-"+o.month+"-"+o.day;o.mins=(Number(o.hour)%24)*60+Number(o.minute);return o}
+function sessionDateKey(){var now=colomboParts(new Date().toISOString());if(now.mins>=22*60){var d=new Date(now.date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}return now.date}
+function numVal(v){if(v==null)return null;var m=String(v).replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null}
+function effectDirs(it){
+  if(it.effectDirections)return{dirs:it.effectDirections,label:"Actual effect එක:"};
+  var a=numVal(it.actual),f=numVal(it.forecast);
+  if(it.actual!=null&&a!=null&&f!=null&&(it.higherEffects||it.lowerEffects)){
+    if(a>f&&it.higherEffects)return{dirs:it.higherEffects,label:"Actual effect එක (forecast එකට වඩා වැඩියි):"};
+    if(a<f&&it.lowerEffects)return{dirs:it.lowerEffects,label:"Actual effect එක (forecast එකට වඩා අඩුයි):"};
+    if(a===f)return{dirs:{gold:"Neutral",nas100:"Neutral",us500:"Neutral",wti:"Neutral"},label:"Actual effect එක (forecast එකමයි):"};
+  }
+  if(it.actual!=null&&it.effects)return{dirs:it.effects,label:"Actual effect එක:"};
+  if(it.predictionDirections)return{dirs:it.predictionDirections,label:(it.actual!=null?"Prediction direction එක (actual effect එක තවම නැහැ):":"Prediction direction එක:")};
+  if(it.effects)return{dirs:it.effects,label:"Effect එක:"};
+  return{dirs:{gold:"Neutral",nas100:"Neutral",us500:"Neutral",wti:"Neutral"},label:"Direction එක (තවම පැහැදිලි නැහැ):"};
+}
+function titleTokens(t){return String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).map(function(w){return w.replace(/s$/,"")}).filter(function(w){return w.length>2&&["the","and","for","fed","fomc","member","speaks","speech","us","usa"].indexOf(w)<0})}
+function sameItem(a,b){if(a.startsAt!==b.startsAt)return false;var ta=titleTokens(a.title),tb=titleTokens(b.title);var shared=ta.filter(function(w){return tb.indexOf(w)>=0});return shared.length>=1&&(shared.indexOf("auction")>=0||shared.length>=Math.min(ta.length,tb.length)*0.5)}
 function tonightRisk(){
-  var tonight=DATA.events.filter(function(ev){
-    if(!ev.startsAt)return false;
-    var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false}).formatToParts(new Date(ev.startsAt));
-    var get=function(t){var p=parts.filter(function(x){return x.type===t})[0];return p?p.value:""};
-    return get("year")+"-"+get("month")+"-"+get("day")===DATA.snapshotDate&&Number(get("hour"))>=17;
+  var sdate=sessionDateKey(),items=[];
+  function inSession(iso){if(!iso)return false;var p=colomboParts(iso);return p.date===sdate&&p.mins>=19*60&&p.mins<=22*60}
+  (DATA.events||[]).forEach(function(ev){if(inSession(ev.startsAt)&&(ev.impact==="high"||ev.impact==="medium"))items.push({kind:"event",id:ev.id,startsAt:ev.startsAt,timeLabel:ev.timeLabel,title:ev.title,impact:ev.impact,noteSi:ev.noteSi,actual:ev.actual,forecast:ev.forecast,previous:ev.previous,predictionDirections:ev.predictionDirections,effectDirections:ev.effectDirections,higherEffects:ev.higherEffects,lowerEffects:ev.lowerEffects,lastReactionSi:ev.lastReactionSi})});
+  (DATA.calendar||[]).forEach(function(r){if(!inSession(r.startsAt)||(r.importance!=="high"&&r.importance!=="medium")||!(r.markets&&r.markets.length))return;
+    var it={kind:"cal",id:r.id,startsAt:r.startsAt,timeLabel:r.timeLabel,title:r.event,impact:r.importance,noteSi:r.effectSi||r.whySi,actual:r.actual,forecast:r.forecast,previous:r.previous,predictionDirections:r.predictionDirections,effectDirections:r.effectDirections,higherEffects:r.higherEffects,lowerEffects:r.lowerEffects};
+    var dup=items.filter(function(x){return sameItem(x,it)})[0];
+    if(dup){ /* collapse duplicates (e.g. bill auction tenors, speech variants): keep richest fields, fill actual */
+      if(dup.actual==null&&it.actual!=null)dup.actual=it.actual;
+      if(dup.forecast==null&&it.forecast!=null){dup.forecast=it.forecast;dup.previous=it.previous}
+      if(dup.previous==null&&it.previous!=null)dup.previous=it.previous;
+      if(!dup.predictionDirections&&it.predictionDirections)dup.predictionDirections=it.predictionDirections;
+      if(/auction/i.test(it.title)&&!/auctions/i.test(dup.title))dup.title="US Bill Auctions (3-Month / 6-Month)";
+      return;
+    }
+    items.push(it);
   });
-  if(!tonight.length)return"";
-  var h='<section class="risk" aria-label="අද රෑ 7:00 session එකට event risk එක"><h2>⚠ අද රෑ 7:00 session එකට event risk එක</h2>';
-  tonight.forEach(function(ev){
-    h+='<button type="button" data-event="'+ev.id+'"><span class="etime">'+esc(ev.timeLabel)+'</span> <b>'+esc(ev.title)+"</b>"+
-      (ev.impact==="high"?' <span class="hi">High impact</span>':"")+
+  (DATA.news||[]).forEach(function(n){if(inSession(n.publishedAt)&&(n.importance==="high"||n.importance==="medium"))items.push({kind:"news",startsAt:n.publishedAt,timeLabel:n.timeLabel,title:n.headline,impact:n.importance,noteSi:n.whySi,actual:"ආවා",effects:n.effects})});
+  items.sort(function(a,b){return a.startsAt<b.startsAt?-1:1});
+  var today=colomboParts(new Date().toISOString()).date;
+  var dayLabel=sdate===today?"අද රෑ":"හෙට රෑ";
+  var h='<section class="risk" aria-label="'+dayLabel+' 7:00–10:00 session එකේ event risk එක"><h2>⚠ '+dayLabel+' 7:00–10:00 session එකේ news / events</h2>';
+  if(!items.length)return h+'<p class="riskempty">මේ session එක ඇතුළේ අපේ pairs වලට බලපාන high/medium news එකක් දැනට නැහැ.</p></section>';
+  items.forEach(function(ev){
+    var ed=effectDirs(ev),released=ev.actual!=null;
+    var inner='<span class="etime">'+esc(ev.timeLabel)+'</span> <b>'+esc(ev.title)+"</b>"+
+      (ev.impact==="high"?' <span class="hi">High impact</span>':' <span class="med">Medium</span>')+
+      (released?' <span class="done">✓ result ආවා</span>':"")+
       (ev.noteSi?" — "+esc(ev.noteSi):"")+
-      (ev.lastReactionSi?'<span style="display:block;font-size:13px;color:var(--dim)">ගිය සැරේ: '+esc(ev.lastReactionSi)+"</span>":"")+"</button>";
+      ((ev.actual!=null||ev.forecast!=null||ev.previous!=null)?'<span class="afpline">'+(ev.actual!=null?"Actual <b>"+esc(ev.actual)+"</b>":"")+(ev.forecast!=null?" · Forecast "+esc(ev.forecast):"")+(ev.previous!=null?" · Previous "+esc(ev.previous):"")+"</span>":"")+
+      (ev.lastReactionSi?'<span style="display:block;font-size:13px;color:var(--dim)">ගිය සැරේ: '+esc(ev.lastReactionSi)+"</span>":"")+
+      predChips(ed.dirs,true,ed.label);
+    if(ev.kind==="event")h+='<button type="button" data-event="'+ev.id+'">'+inner+"</button>";
+    else if(ev.kind==="cal")h+='<button type="button" data-cal="'+ev.id+'">'+inner+"</button>";
+    else h+='<div class="riskitem">'+inner+"</div>";
   });
   return h+"</section>";
 }
