@@ -218,7 +218,11 @@ html.fn-seen #splash{display:none!important}
 /* === horizontal-overflow fix (2026-12-14) === */
 html,body{overflow-x:hidden;max-width:100%}
 body{position:relative}
-main,header,section,footer,.card,.list,.calwrap,.risk,.notice,.panel,.pbody{max-width:100%;min-width:0}
+header,section,footer,.card,.list,.calwrap,.risk,.notice,.panel,.pbody{max-width:100%;min-width:0}
+/* === centered container restore (2026-12-14): overflow fix had overridden main max-width, stretching page === */
+main{width:100%;max-width:72rem;margin:0 auto;padding:0 1.25rem 2.5rem;min-width:0}
+header{margin:0 -1.25rem;padding:.75rem 1.25rem}
+@media(max-width:640px){main{padding:0 1rem 2.5rem}header{margin:0 -1rem;padding:.75rem 1rem}}
 img,svg,video,canvas,table{max-width:100%}
 .grid4,.grid2{grid-template-columns:minmax(0,1fr)}
 @media(min-width:480px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
