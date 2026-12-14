@@ -214,6 +214,31 @@ html.fn-seen #splash{display:none!important}
 .sessionbadge.active .sdot{background:#22c55e;box-shadow:0 0 8px #22c55e;animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @media(max-width:640px){.sessionbadge{margin-left:0;order:3;flex-wrap:wrap;white-space:normal}}
+
+/* === horizontal-overflow fix (2026-12-14) === */
+html,body{overflow-x:hidden;max-width:100%}
+body{position:relative}
+main,header,section,footer,.card,.list,.calwrap,.risk,.notice,.panel,.pbody{max-width:100%;min-width:0}
+img,svg,video,canvas,table{max-width:100%}
+.grid4,.grid2{grid-template-columns:minmax(0,1fr)}
+@media(min-width:480px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:720px){.grid2.acc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid4>*,.grid2>*,.headrow>*,.brand>*,.mtop>*,.parts li>*{min-width:0}
+.headrow,.brand,.sessionbadge,.preddir,.chips,.filters,.eline,.newsmeta,.sub,.calls .row{flex-wrap:wrap}
+.sessionbadge{white-space:normal;max-width:100%}
+.sessionbadge>*{min-width:0;overflow-wrap:anywhere}
+.brand .bname{overflow-wrap:anywhere}
+.chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+p,li,td,th,button,h1,h2,h3,h4,.enote,.why,.desc,.cevent,.etitle,.riskitem,.afpline{overflow-wrap:anywhere;word-break:break-word}
+.calwrap{overflow-x:auto}
+.calrow,.calhead{min-width:0}
+.afp,.effectline,.detailrow{min-width:0}
+@media(max-width:480px){.afp,.effectline,.detailrow{padding-left:0}}
+.spark svg{max-width:100%}
+.backdrop{overflow-x:hidden}
+.panel{overflow-x:hidden}
+.pbody{overflow-x:hidden}
 </style>
 <script>/* splash only on first entry this session; refresh = no splash */try{if(sessionStorage.getItem("fnSeen")){document.documentElement.classList.add("fn-seen")}else{sessionStorage.setItem("fnSeen","1")}}catch(e){}</script>
 </head>
