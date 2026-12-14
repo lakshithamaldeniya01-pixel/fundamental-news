@@ -243,6 +243,18 @@ p,li,td,th,button,h1,h2,h3,h4,.enote,.why,.desc,.cevent,.etitle,.riskitem,.afpli
 .backdrop{overflow-x:hidden}
 .panel{overflow-x:hidden}
 .pbody{overflow-x:hidden}
+
+/* === popup width fix (2026-12-14): comfortable centered pop-ups, no stretch/side-scroll === */
+.backdrop{align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overflow-x:hidden}
+.panel{width:min(760px,calc(100vw - 24px));max-width:760px;max-height:calc(100dvh - 24px);margin:auto;border-radius:24px;box-sizing:border-box;overflow-x:hidden}
+.panel.wide{width:min(800px,calc(100vw - 24px));max-width:800px}
+.phead{flex:0 0 auto;position:sticky;top:0;z-index:2}
+.phead .grow{min-width:0;overflow-wrap:anywhere}
+.xbtn{flex:0 0 auto}
+.pbody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.panel .chips,.panel .preddir{flex-wrap:wrap}
+.panel *{min-width:0}
+@media(max-width:560px){.backdrop{padding:12px;align-items:center}.panel,.panel.wide{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);border-radius:20px}}
 </style>
 <script>/* splash only on first entry this session; refresh = no splash */try{if(sessionStorage.getItem("fnSeen")){document.documentElement.classList.add("fn-seen")}else{sessionStorage.setItem("fnSeen","1")}}catch(e){}</script>
 </head>
