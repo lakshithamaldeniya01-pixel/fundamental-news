@@ -155,6 +155,50 @@ footer{margin-top:2rem;border-top:1px solid var(--border);padding-top:.75rem;fon
 .empty{margin-top:.75rem;border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);padding:1.25rem}
 .brand{display:flex;align-items:center;gap:.65rem}.brand img{width:46px;height:46px;border-radius:12px;box-shadow:0 0 18px rgba(59,130,246,.45)}.brand .bname{font-size:1.15rem;font-weight:800;letter-spacing:.02em}.brand .bname span{color:#fbbf24}
 #splash{position:fixed;inset:0;z-index:999;background:#060a13;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;transition:opacity .45s}#splash img{width:168px;height:168px;border-radius:36px;box-shadow:0 0 60px rgba(59,130,246,.5);animation:pulse 1.6s ease-in-out infinite}#splash .sname{font-size:1.5rem;font-weight:800}#splash .sname span{color:#fbbf24}#splash .sload{color:#9fb0cc;font-size:.9rem}@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+/* === cute polish layer (2026-12-14) — visual only, no data/function change === */
+:root{--radius:20px}
+body{background:radial-gradient(120% 480px at 50% -120px,rgba(59,130,246,.22),transparent 70%),radial-gradient(60% 300px at 90% 20%,rgba(251,191,36,.06),transparent 70%),radial-gradient(60% 300px at 10% 55%,rgba(56,189,248,.07),transparent 70%),linear-gradient(180deg,#0a1120 0,var(--bg) 420px)}
+::selection{background:rgba(59,130,246,.45)}
+header{border-bottom:1px solid rgba(59,130,246,.35);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.brand img{border-radius:14px;animation:floaty 3.2s ease-in-out infinite}
+.brand .bname{background:linear-gradient(90deg,#fff,#bfdbfe);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .bname span{background:linear-gradient(90deg,#fbbf24,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.dlbtn,.closebtn{position:relative;overflow:hidden;transition:transform .15s ease,box-shadow .2s ease}
+.dlbtn:hover,.closebtn:hover{box-shadow:0 12px 32px rgba(37,99,235,.65),inset 0 0 0 1px rgba(255,255,255,.35)}
+.dlbtn::after,.closebtn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.notice,.risk{border-radius:16px;box-shadow:0 8px 24px rgba(245,158,11,.12)}
+.card,.list,.calwrap,.empty{background:linear-gradient(165deg,rgba(59,130,246,.09),rgba(14,22,38,0) 55%),var(--surface);border:1px solid rgba(96,150,250,.28);box-shadow:0 14px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-2px);border-color:rgba(96,150,250,.55);box-shadow:0 18px 42px rgba(0,0,0,.45),0 0 24px rgba(59,130,246,.18)}
+.grid4 .card{animation:rise .5s ease-out both}
+.grid4 .card:nth-child(2){animation-delay:.06s}.grid4 .card:nth-child(3){animation-delay:.12s}.grid4 .card:nth-child(4){animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2 .ic{display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;border-radius:12px;background:linear-gradient(160deg,rgba(59,130,246,.35),rgba(59,130,246,.12));box-shadow:inset 0 0 0 1px rgba(96,150,250,.45),0 4px 14px rgba(37,99,235,.3);vertical-align:-.45rem}
+.chip{padding:.18rem .6rem;transition:transform .15s ease}
+.chip:hover{transform:scale(1.06)}
+.score{text-shadow:0 0 22px rgba(59,130,246,.35);letter-spacing:-.01em}
+.gauge{height:.6rem;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.gauge .knob{width:1.1rem;height:1.1rem;animation:knobglow 2.2s ease-in-out infinite}
+@keyframes knobglow{0%,100%{box-shadow:0 0 8px rgba(255,255,255,.5)}50%{box-shadow:0 0 16px rgba(255,255,255,.9)}}
+.list>li{transition:background .15s ease}
+.list>li:hover{background:rgba(59,130,246,.06)}
+.fbtn{transition:all .15s ease}
+.fbtn:hover{border-color:rgba(96,150,250,.6);transform:translateY(-1px)}
+.fbtn.on{box-shadow:0 6px 18px rgba(37,99,235,.45)}
+.analystbtn{transition:all .18s ease;background:linear-gradient(180deg,rgba(59,130,246,.18),rgba(59,130,246,.07))}
+.analystbtn:hover{box-shadow:0 10px 26px rgba(37,99,235,.35);transform:translateY(-1px)}
+.afpgrid,.vol,.predbox{border-radius:14px}
+.detailpill,.detailrow button{transition:all .15s ease}
+.detailpill:hover,.detailrow button:hover{background:rgba(59,130,246,.22)}
+.dot{animation:blinkdot 1.8s ease-in-out infinite}
+@keyframes blinkdot{0%,100%{opacity:1}50%{opacity:.35}}
+#splash{background:radial-gradient(70% 50% at 50% 42%,rgba(37,99,235,.25),transparent 70%),#060a13}
+#splash img{border-radius:42px}
+#splash .sload::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#22314f;border-radius:999px;border:2px solid #060a13}::-webkit-scrollbar-track{background:transparent}
+@media(prefers-reduced-motion:reduce){.brand img,.dlbtn::after,.closebtn::after,.grid4 .card,.gauge .knob,.dot{animation:none}.card:hover,.fbtn:hover,.analystbtn:hover{transform:none}}
 </style>
 </head>
 <body>
