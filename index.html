@@ -419,8 +419,7 @@ function calendarHtml(){
   var map={},order=[];
   rows.forEach(function(r){var k=colomboKey(r.startsAt);if(!map[k]){map[k]=[];order.push(k)}map[k].push(r)});
   order.sort().reverse();
-  var h='<section class="blk" id="calendar"><h2><span class="ic">📅</span>Economic Calendar — ගිය දවස් 7 + ඉදිරි දවස් 3</h2>'+
-    '<p class="desc">ගිය දවස් 7යි, අදයි, ඉදිරි දවස් 3යි — Gold / NAS100 / US500 / WTI වලට බලපාන events විතරයි (USD මුලින්ම, ඊට පස්සේ EUR/GBP/JPY/CNY ලොකු data). වේලාවන් Colombo වේලාවෙන්. Event එක යටින් ඒක මොකක්ද කියලා Sinhala explanation එකකුත් තියෙනවා. ඉදිරි events වල Actual එක release වුණාම පිරෙනවා. <b style="color:#86efac">කොළ</b> = Actual එක ඒ currency එකට හොඳයි, <b style="color:#fca5a5">රතු</b> = ඒ currency එකට නරකයි, සුදු/අළු = වෙනසක් නෑ / අදාළ නෑ (forecast එකට සමානයි, නැත්නම් inventories වගේ). Source: '+esc(sources.join(", "))+'.</p>';
+  var h='<section class="blk" id="calendar"><h2><span class="ic">📅</span>Economic Calendar — ගිය දවස් 7 + ඉදිරි දවස් 3</h2>';
   h+='<div class="filters" role="group" aria-label="Importance එකෙන් filter කරන්න">';
   [["all","ඔක්කොම"],["medium","Medium + High"],["high","High විතරයි ★★★"]].forEach(function(f){
     h+='<button type="button" class="fbtn'+(calImp===f[0]?" on":"")+'" data-imp="'+f[0]+'" aria-pressed="'+(calImp===f[0])+'">'+f[1]+"</button>";
