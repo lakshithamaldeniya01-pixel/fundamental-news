@@ -204,7 +204,7 @@ html.fn-seen #splash{display:none!important}
 .preddir{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.55rem}.preddir .pdlabel{font-size:.8rem;font-weight:700;color:#93c5fd}.preddir .chip.Neutral{background:rgba(100,116,139,.18);color:#cbd5e1;box-shadow:inset 0 0 0 1px rgba(148,163,184,.35)}.preddir.compact{margin-top:.35rem}.preddir.compact .chip{font-size:.68rem;padding:.08rem .45rem}
 
 .brand{flex-wrap:wrap}
-.sessionbadge{margin-left:auto;display:flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(59,130,246,.55);background:linear-gradient(135deg,rgba(37,99,235,.28),rgba(2,6,23,.65));box-shadow:0 0 18px rgba(37,99,235,.25),inset 0 1px 0 rgba(191,219,254,.25);color:#dbeafe;font-size:.82rem;font-weight:700;white-space:nowrap}
+.sessionwrap{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;min-width:0;max-width:100%}.focustimes{font-size:.74rem;font-weight:600;color:#93c5fd;text-align:right;line-height:1.45;overflow-wrap:anywhere}.focustimes b{color:#dbeafe}.sessionbadge{display:flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(59,130,246,.55);background:linear-gradient(135deg,rgba(37,99,235,.28),rgba(2,6,23,.65));box-shadow:0 0 18px rgba(37,99,235,.25),inset 0 1px 0 rgba(191,219,254,.25);color:#dbeafe;font-size:.82rem;font-weight:700;white-space:nowrap}
 .sessionbadge .clock{font-size:1rem}
 .sessionbadge .stime{color:#fff}
 .sessionbadge .sstat{font-weight:600;color:#93c5fd;font-size:.76rem}
@@ -213,7 +213,7 @@ html.fn-seen #splash{display:none!important}
 .sessionbadge .sdot{width:.5rem;height:.5rem;border-radius:50%;background:#64748b;flex:none}
 .sessionbadge.active .sdot{background:#22c55e;box-shadow:0 0 8px #22c55e;animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
-@media(max-width:640px){.sessionbadge{margin-left:0;order:3;flex-wrap:wrap;white-space:normal}}
+@media(max-width:640px){.sessionwrap{margin-left:0;order:3;align-items:flex-start}.focustimes{text-align:left}.sessionbadge{flex-wrap:wrap;white-space:normal}}
 
 /* === horizontal-overflow fix (2026-12-14) === */
 html,body{overflow-x:hidden;max-width:100%}
@@ -575,7 +575,7 @@ function sessionStatus(){
 }
 function sessionBadge(){
   var s=sessionStatus();
-  return '<div class="sessionbadge'+(s.active?' active':'')+'" id="sessionbadge" title="Lakshitha trading session (Colombo)"><span class="sdot"></span><span class="clock">🕖</span><span>Trading Session: <span class="stime">7:00 PM – 10:00 PM</span></span><span class="sstat" id="sessionstat">'+s.text+'</span></div>';
+  return '<div class="sessionwrap"><div class="sessionbadge'+(s.active?' active':'')+'" id="sessionbadge" title="Lakshitha trading session (Colombo)"><span class="sdot"></span><span class="clock">🕖</span><span>Trading Session: <span class="stime">7:00 PM – 10:00 PM</span></span><span class="sstat" id="sessionstat">'+s.text+'</span></div><div class="focustimes"><b>19:00–20:00</b> — Gold + WTI focus karanna<br><b>20:00–22:00</b> — NAS100 + US500 focus karanna</div></div>';
 }
 setInterval(function(){var b=document.getElementById('sessionbadge'),t=document.getElementById('sessionstat');if(b&&t){var s=sessionStatus();t.textContent=s.text;b.classList.toggle('active',s.active);}},1000);
 /* ---------- page ---------- */
