@@ -501,7 +501,7 @@ function render(){
 }
 
 function beepAlert(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ctx=new C();[880,1174,880].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.18,ctx.currentTime+i*.28);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.28+.25);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.28);o.stop(ctx.currentTime+i*.28+.26)});}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200]);}
-function showAlert(){if(!DATA.alert)return;var a=DATA.alert;showPopup('<h2 style="color:#fff">🔔 '+esc(a.title)+'</h2><p class="note">'+esc(a.timeLabel||"")+'</p>','<p class="review">'+esc(a.bodySi)+'</p>',false,a.title);beepAlert();}
+function showAlert(){if(!DATA.alert)return;var a=DATA.alert;var k=(a.title||"")+"|"+(a.setAtColombo||a.timeLabel||"");if(window.__fnAlertKey===k)return;window.__fnAlertKey=k;showPopup('<h2 style="color:#fff">🔔 '+esc(a.title)+'</h2><p class="note">'+esc(a.timeLabel||"")+'</p>','<p class="review">'+esc(a.bodySi)+'</p>',false,a.title);beepAlert();}
 function bind(){
   document.getElementById("analystbtn").addEventListener("click",openAnalyst);
   bindDynamic(document);
@@ -538,9 +538,35 @@ function refreshCal(){var slot=document.getElementById("cal-slot");slot.innerHTM
 render();
 setTimeout(function(){var sp=document.getElementById("splash");if(sp){sp.style.opacity="0";setTimeout(function(){sp.remove()},500)}},900);
 
-/* auto-refresh 06:00-22:00 Colombo so news pop-ups arrive without manual refresh */
-(function(){try{var y=sessionStorage.getItem("fnScroll");if(y){window.scrollTo(0,parseInt(y,10));sessionStorage.removeItem("fnScroll");}}catch(e){}
-setInterval(function(){try{var now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Colombo"}));var mins=now.getHours()*60+now.getMinutes();if(mins>=6*60&&mins<22*60){if(document.querySelector(".backdrop"))return;try{sessionStorage.setItem("fnScroll",String(window.scrollY))}catch(e){}location.reload();}}catch(e){}},30000);})();
+/* invisible background refresh 06:00-22:00 Colombo: fetch data.json every
+   30s and re-render in place — no reload, no splash, no scroll jump.
+   Open pop-up is never closed: update defers until it closes.
+   Fetch failure keeps current content. Alert fires once per alert key. */
+(function(){
+var lastJson=JSON.stringify(DATA),pending=null;
+function apply(d){
+  var y=window.scrollY;
+  DATA=d;lastJson=JSON.stringify(d);
+  render();
+  window.scrollTo(0,y);
+}
+setInterval(function(){
+  try{
+    var now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Colombo"}));
+    var mins=now.getHours()*60+now.getMinutes();
+    if(mins<6*60||mins>=22*60)return;
+    if(pending&&!document.querySelector(".backdrop")){var p=pending;pending=null;apply(p);return;}
+    fetch("data.json?cb="+Date.now(),{cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){
+        if(!d||!d.snapshot||JSON.stringify(d)===lastJson)return;
+        if(document.querySelector(".backdrop")){pending=d;return;}
+        apply(d);
+      })
+      .catch(function(){/* keep current content */});
+  }catch(e){}
+},30000);
+})();
 </script>
 </body>
 </html>
