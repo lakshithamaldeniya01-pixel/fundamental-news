@@ -502,7 +502,7 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 <a class="backbtn" href="index.html">← BACK — මුල් page එකට</a>
 <section class="glass">
 <h1>📒 TRADE LOG</h1>
-<p class="note">ඔයාගේ manual trades මෙතන record කරන්න. <b>Data එක GitHub එකේ trades.json file එකේ තියෙනවා</b> — කොහෙන් බැලුවත්, මොන phone/browser එකෙන් බැලුවත් trades පේනවා. අලුත් trade එකක් publish කරන්න මේ device එකේ GitHub token එක එක පාරක් දාන්න ඕනේ (යට box එක බලන්න). <b>⚠️ Repo එක public නිසා trades හැමෝටම පේනවා.</b></p>
+<p class="note">ඔයාගේ manual trades මෙතන record කරන්න. <b>Data එක GitHub එකේ trades.json file එකේ තියෙනවා</b> — <b>බලන්න token එකක් ඕනේම නැහැ</b> — කොහෙන් බැලුවත්, මොන phone/PC/browser එකෙන් බැලුවත් trades පේනවා. Token එක ඕනේ වෙන්නේ trade එකක් <b>add/edit/delete කරලා publish කරන device එකට විතරයි</b>, ඒකත් එක පාරයි (යට box එක බලන්න). <b>⚠️ Repo එක public නිසා trades හැමෝටම පේනවා.</b></p>
 <div class="stats" id="stats"></div>
 <div id="pairbreak"></div>
 </section>
@@ -513,7 +513,7 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 <label>GitHub token එක (මේ device එකට එක පාරයි)<input id="sync_token" type="password" placeholder="github_pat_... token එක paste කරන්න" autocomplete="off"></label>
 </div>
 <div class="row"><button class="btn small" type="button" id="connectbtn">CONNECT</button><button class="btn ghost small" type="button" id="syncnowbtn">↻ SYNC NOW</button><button class="btn ghost small" type="button" id="disconnectbtn">DISCONNECT</button></div>
-<p class="note">Token එකක් නැතුවත් trades බලන්න පුළුවන් (read-only). Trade එකක් add/edit/delete කරලා හැම device එකටම පේන්න publish කරන්න token එක ඕනේ. Token එක save වෙන්නේ <b>මේ browser එකේමයි</b> (localStorage) — code එකටවත් GitHub එකටවත් යන්නේ නැහැ. Token එක හදන විදිය Rocky දුන්න guide එකේ තියෙනවා. <b>⚠️ Data එක public:</b> link එක තියෙන ඕනෑම කෙනෙක්ට trades + chart images පේනවා.</p>
+<p class="note"><b>බලන්න token ඕනේ නැහැ</b> — ඕනෑම device එකකින් trades පේනවා (read-only). Token එක ඕනේ trade එකක් add/edit/delete කරලා හැම device එකටම පේන්න <b>publish කරන device එකට විතරයි</b>. Token එක save වෙන්නේ <b>මේ browser එකේමයි</b> (localStorage) — code එකටවත් GitHub එකටවත් යන්නේ නැහැ. Token එක හදන විදිය Rocky දුන්න guide එකේ තියෙනවා. <b>⚠️ Data එක public:</b> link එක තියෙන ඕනෑම කෙනෙක්ට trades + chart images පේනවා.</p>
 </section>
 <section class="glass">
 <h2 id="formtitle">ADD TRADE — අලුත් trade එකක් දාන්න</h2>
@@ -701,7 +701,7 @@ function syncStatus(msg){
  if(msg){el.textContent=msg;return}
  if(syncConnected()){el.textContent=isDirty()?"🟡 Publish pending — GitHub එකට යවන්න තියෙනවා":"🟢 Synced — GitHub එකට connect වෙලා"+(lastSyncOk?" ("+lastSyncOk+")":"")}
  else if(isDirty()){el.textContent="🟡 මේ device එකේ වෙනස්කම් තියෙනවා — publish කරන්න GitHub token එක දාන්න"}
- else{el.textContent="⚪ Read-only — GitHub data පෙන්නනවා. Publish කරන්න token එක දාන්න"}
+ else{el.textContent="⚪ Read-only — token නැතුව trades බලන්න පුළුවන්. Add/edit කරලා publish කරන්න විතරක් token එක දාන්න"}
 }
 function localData(){
  var del={};try{del=JSON.parse(localStorage.getItem(DELKEY))||{}}catch(e){}
