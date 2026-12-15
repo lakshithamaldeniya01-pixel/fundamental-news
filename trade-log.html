@@ -502,19 +502,18 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 <a class="backbtn" href="index.html">← BACK — මුල් page එකට</a>
 <section class="glass">
 <h1>📒 TRADE LOG</h1>
-<p class="note">ඔයාගේ manual trades මෙතන record කරන්න. <b>Google Sheet එක connect කළොත් data Sheet එකට sync වෙනවා</b> — phone එක මාරු වුණත් data තියෙනවා. Connect කරලා නැත්නම් data මේ phone/browser එකේමයි (localStorage) save වෙන්නේ.</p>
+<p class="note">ඔයාගේ manual trades මෙතන record කරන්න. <b>Data එක GitHub එකේ trades.json file එකේ තියෙනවා</b> — කොහෙන් බැලුවත්, මොන phone/browser එකෙන් බැලුවත් trades පේනවා. අලුත් trade එකක් publish කරන්න මේ device එකේ GitHub token එක එක පාරක් දාන්න ඕනේ (යට box එක බලන්න). <b>⚠️ Repo එක public නිසා trades හැමෝටම පේනවා.</b></p>
 <div class="stats" id="stats"></div>
 <div id="pairbreak"></div>
 </section>
 <section class="glass">
-<h2>☁️ GOOGLE SHEET SYNC — database එක</h2>
-<p class="syncstatus" id="syncstatus">⚪ Local only — Sheet එක connect කරලා නැහැ</p>
+<h2>☁️ GITHUB SYNC — database එක</h2>
+<p class="syncstatus" id="syncstatus">🔄 GitHub එකෙන් load වෙනවා...</p>
 <div class="syncgrid">
-<label>Apps Script URL එක<input id="sync_url" placeholder="https://script.google.com/macros/s/.../exec"></label>
-<label>Secret token එක<input id="sync_token" type="password" placeholder="script එකේ දාපු token එක"></label>
+<label>GitHub token එක (මේ device එකට එක පාරයි)<input id="sync_token" type="password" placeholder="github_pat_... token එක paste කරන්න" autocomplete="off"></label>
 </div>
 <div class="row"><button class="btn small" type="button" id="connectbtn">CONNECT</button><button class="btn ghost small" type="button" id="syncnowbtn">↻ SYNC NOW</button><button class="btn ghost small" type="button" id="disconnectbtn">DISCONNECT</button></div>
-<p class="note">මුලින්ම Sheet එකේ Apps Script එක deploy කරලා URL එක ගන්න ඕනේ (Rocky දුන්න guide එක බලන්න). URL + token එක save වෙන්නේ මේ browser එකේමයි.</p>
+<p class="note">Token එකක් නැතුවත් trades බලන්න පුළුවන් (read-only). Trade එකක් add/edit/delete කරලා හැම device එකටම පේන්න publish කරන්න token එක ඕනේ. Token එක save වෙන්නේ <b>මේ browser එකේමයි</b> (localStorage) — code එකටවත් GitHub එකටවත් යන්නේ නැහැ. Token එක හදන විදිය Rocky දුන්න guide එකේ තියෙනවා. <b>⚠️ Data එක public:</b> link එක තියෙන ඕනෑම කෙනෙක්ට trades + chart images පේනවා.</p>
 </section>
 <section class="glass">
 <h2 id="formtitle">ADD TRADE — අලුත් trade එකක් දාන්න</h2>
@@ -563,7 +562,7 @@ var SEED=["News වෙලාවේ trade කළා","SL එක move කළා","
 function load(){try{var t=JSON.parse(localStorage.getItem(KEY))||[];return t.map(function(x){x.reason=x.reason||"";x.lossReason=x.lossReason||"";x.lesson=x.lesson||"";x.image=x.image||x.imageUrl||"";x.imageUrl=x.imageUrl||"";x.updatedAt=x.updatedAt||"";return x})}catch(e){return[]}}
 function save(t){try{localStorage.setItem(KEY,JSON.stringify(t));return true}catch(e){alert("⚠️ Save කරන්න බැරි වුණා — browser storage පිරී ඇත. Images ගොඩක් ලොකුයි වෙන්න පුළුවන්. පරණ trades/images අයින් කරලා හරි, CSV export එකක් අරන් හරි ආයෙ try කරන්න.");return false}}
 function loadLessons(){try{var l=JSON.parse(localStorage.getItem(LKEY));if(Array.isArray(l))return l}catch(e){}localStorage.setItem(LKEY,JSON.stringify(SEED));return SEED.slice()}
-function saveLessons(l){try{localStorage.setItem(LKEY,JSON.stringify(l))}catch(e){alert("Lessons save කරන්න බැරි වුණා — storage පිරී ඇත.")}}
+function saveLessons(l,ts){try{localStorage.setItem(LKEY,JSON.stringify(l));localStorage.setItem("fnLessonsUpdatedAt",ts||new Date().toISOString())}catch(e){alert("Lessons save කරන්න බැරි වුණා — storage පිරී ඇත.")}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
 function fmt(n,d){return n==null?"—":(n>0?"+":"")+n.toFixed(d==null?2:d)}
@@ -600,7 +599,7 @@ function compressImage(file,cb){
   var c=document.createElement("canvas");c.width=w;c.height=h;
   c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
   var q=0.72,out=c.toDataURL("image/jpeg",q);
-  while(out.length>650000&&q>0.35){q-=0.12;out=c.toDataURL("image/jpeg",q)}
+  while(out.length>450000&&q>0.35){q-=0.12;out=c.toDataURL("image/jpeg",q)}
   cb(out);
  };
  img.onerror=function(){URL.revokeObjectURL(url);alert("Image එක කියවන්න බැරි වුණා. වෙන image එකක් try කරන්න.")};
@@ -664,7 +663,7 @@ function editTrade(id){var x=load().filter(function(a){return a.id===id})[0];if(
  document.getElementById("formtitle").textContent="EDIT TRADE — trade එක හදන්න";
  document.getElementById("savebtn").textContent="UPDATE TRADE";
  document.getElementById("cancelbtn").style.display="";window.scrollTo({top:0,behavior:"smooth"})}
-function delTrade(id){if(!confirm("මේ trade එක delete කරන්නද?"))return;save(load().filter(function(x){return x.id!==id}));syncDelete(id);render()}
+function delTrade(id){if(!confirm("මේ trade එක delete කරන්නද?"))return;save(load().filter(function(x){return x.id!==id}));var d={};try{d=JSON.parse(localStorage.getItem("fnTradeDeletedV1"))||{}}catch(e){}d[id]=new Date().toISOString();try{localStorage.setItem("fnTradeDeletedV1",JSON.stringify(d))}catch(e){}syncDelete(id);render()}
 document.getElementById("cancelbtn").addEventListener("click",resetForm);
 document.getElementById("registrybtn").addEventListener("click",openRegistry);
 document.getElementById("addlessonbtn").addEventListener("click",addLesson);
@@ -684,121 +683,156 @@ document.getElementById("csvbtn").addEventListener("click",function(){
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download="trade-log.csv";a.click()});
 function initDt(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());setVal("f_dt",d.toISOString().slice(0,16))}
 
-/* ===== Google Sheet sync (2026-12-15) =====
-   Local-first: trades always save to localStorage immediately.
-   If an Apps Script URL + token are connected, changes sync to the
-   Sheet; failures queue in localStorage and retry on load/online. */
-var SKEY="fnTradeSyncV1",QKEY="fnTradeSyncQueueV1";
+/* ===== GitHub sync (2026-12-15, Lakshitha chose public repo) =====
+   Data: trades.json in public repo lakshithamaldeniya01-pixel/fundamental-news.
+   Read: public Pages file, any device, no token. Write: GitHub Contents
+   API with his fine-grained token, entered once per device, stored only
+   in this browser localStorage. Images ride inside trades.json as
+   compressed data URLs (max ~450k chars each from compressImage). */
+var SKEY="fnGithubSyncV1",DKEY="fnTradeDirtyV1",DELKEY="fnTradeDeletedV1";
+var GH_API="https://api.github.com/repos/lakshithamaldeniya01-pixel/fundamental-news/contents/trades.json";
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}}
-function syncConnected(){var c=syncCfg();return !!(c.url&&c.token)}
-function syncQueue(){try{return JSON.parse(localStorage.getItem(QKEY))||[]}catch(e){return[]}}
-function setQueue(q){try{localStorage.setItem(QKEY,JSON.stringify(q))}catch(e){}}
-function queueOp(op){var q=syncQueue();q.push(op);setQueue(q);syncStatus()}
+function syncConnected(){return !!syncCfg().token}
+function isDirty(){return localStorage.getItem(DKEY)==="1"}
+function setDirty(v){try{v?localStorage.setItem(DKEY,"1"):localStorage.removeItem(DKEY)}catch(e){}}
 var lastSyncOk="";
 function syncStatus(msg){
  var el=document.getElementById("syncstatus");if(!el)return;
  if(msg){el.textContent=msg;return}
- if(!syncConnected()){el.textContent="⚪ Local only — Sheet එක connect කරලා නැහැ";return}
- var n=syncQueue().length;
- el.textContent=n?("🟡 Sync pending: "+n+" — internet ආවාම යවනවා")
-   :("🟢 Synced — Google Sheet එකට connect වෙලා"+(lastSyncOk?" ("+lastSyncOk+")":""));
+ if(syncConnected()){el.textContent=isDirty()?"🟡 Publish pending — GitHub එකට යවන්න තියෙනවා":"🟢 Synced — GitHub එකට connect වෙලා"+(lastSyncOk?" ("+lastSyncOk+")":"")}
+ else if(isDirty()){el.textContent="🟡 මේ device එකේ වෙනස්කම් තියෙනවා — publish කරන්න GitHub token එක දාන්න"}
+ else{el.textContent="⚪ Read-only — GitHub data පෙන්නනවා. Publish කරන්න token එක දාන්න"}
 }
-function syncPost(payload){
- var c=syncCfg();payload.token=c.token;
- return fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify(payload)}).then(function(r){return r.json()})
-  .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||"sync failed");return j});
+function localData(){
+ var del={};try{del=JSON.parse(localStorage.getItem(DELKEY))||{}}catch(e){}
+ return {version:1,trades:load(),lessons:loadLessons(),
+  lessonsUpdatedAt:localStorage.getItem("fnLessonsUpdatedAt")||"",deleted:del};
 }
-function tradeForSheet(x){
- var t={};["id","dt","pair","dir","entry","sl","tp","exit","lot","risk","result","r","pl","reason","lossReason","lesson","notes","imageUrl","updatedAt"].forEach(function(k){t[k]=x[k]==null?"":x[k]});
- return t;
+/* pure merge: newer updatedAt wins per trade, tombstones win deletes,
+   lessons list from whichever side edited last */
+function mergeData(local,remote){
+ remote=remote||{};var byId={},del={};
+ [local.deleted||{},remote.deleted||{}].forEach(function(d){
+  Object.keys(d).forEach(function(id){if(!del[id]||String(d[id])>String(del[id]))del[id]=d[id]})});
+ (remote.trades||[]).concat(local.trades||[]).forEach(function(x){
+  if(!x||!x.id)return;var cur=byId[x.id];
+  if(!cur||String(x.updatedAt||"")>=String(cur.updatedAt||""))byId[x.id]=x});
+ var trades=Object.keys(byId).map(function(k){return byId[k]})
+  .filter(function(x){return !(del[x.id]&&String(del[x.id])>=String(x.updatedAt||""))});
+ var useRemote=String(remote.lessonsUpdatedAt||"")>String(local.lessonsUpdatedAt||"");
+ return {version:1,trades:trades,
+  lessons:useRemote?(remote.lessons||[]):(local.lessons||[]),
+  lessonsUpdatedAt:useRemote?(remote.lessonsUpdatedAt||""):(local.lessonsUpdatedAt||""),
+  deleted:del};
 }
-function syncUpsert(rec){
- if(!syncConnected())return;
- var op={action:"upsertTrade",trade:tradeForSheet(rec)};
- if(rec.image&&rec.image.indexOf("data:")===0&&!rec.imageUrl){
-   op.imageData=rec.image; /* uploaded first when the op runs */
- }
- queueOp(op);flushQueue();
-}
-function syncDelete(id){if(!syncConnected())return;queueOp({action:"deleteTrade",id:id});flushQueue()}
-function syncLessons(){if(!syncConnected())return;queueOp({action:"setLessons",lessons:loadLessons()});flushQueue()}
-var flushing=false;
-function flushQueue(){
- if(flushing||!syncConnected()){syncStatus();return}
- var q=syncQueue();if(!q.length){syncStatus();return}
- flushing=true;syncStatus("🔄 Sync වෙනවා...");
- var op=q[0];
- var step=Promise.resolve();
- if(op.action==="upsertTrade"&&op.imageData){
-   step=syncPost({action:"uploadImage",id:op.trade.id,dataUrl:op.imageData})
-     .then(function(j){
-       op.trade.imageUrl=j.imageUrl;delete op.imageData;
-       var t=load().map(function(x){if(x.id===op.trade.id){x.imageUrl=j.imageUrl}return x});
-       save(t);
-     });
- }
- step.then(function(){return syncPost(op)})
-  .then(function(){
-    var q2=syncQueue();q2.shift();setQueue(q2);
-    lastSyncOk=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-    flushing=false;flushQueue();
-  })
-  .catch(function(e){
-    flushing=false;
-    syncStatus("🔴 Sync බැරි වුණා ("+e.message+") — පස්සේ ආයෙ try කරනවා");
-  });
-}
-function mergeServer(data){
- var local=load(),byId={};
- local.forEach(function(x){byId[x.id]=x});
- (data.trades||[]).forEach(function(sv){
-   var lo=byId[sv.id];
-   if(!lo||String(sv.updatedAt||"")>=String(lo.updatedAt||"")){
-     sv.image=sv.imageUrl||(lo?lo.image:"")||"";byId[sv.id]=sv;
-   }
- });
- var merged=Object.keys(byId).map(function(k){return byId[k]});
- save(merged);
- /* push local-only / newer-local trades up */
- var serverIds={};(data.trades||[]).forEach(function(sv){serverIds[sv.id]=sv});
- merged.forEach(function(x){
-   var sv=serverIds[x.id];
-   if(!sv||String(x.updatedAt||"")>String(sv.updatedAt||""))syncUpsert(x);
- });
- if(data.lessons&&data.lessons.length){
-   saveLessons(data.lessons);buildLessonDropdown(document.getElementById("f_lesson").value);
- }else{
-   syncLessons();
- }
+function applyData(d){
+ save(d.trades||[]);
+ try{localStorage.setItem(DELKEY,JSON.stringify(d.deleted||{}))}catch(e){}
+ saveLessons(d.lessons||[],d.lessonsUpdatedAt||"");
+ buildLessonDropdown(document.getElementById("f_lesson").value);
  render();
 }
+function dataDiffers(a,b){
+ return JSON.stringify(a.trades)!==JSON.stringify(b.trades||[])||
+  (!!a.lessonsUpdatedAt&&JSON.stringify(a.lessons)!==JSON.stringify(b.lessons||[]))||
+  JSON.stringify(a.deleted)!==JSON.stringify(b.deleted||{});
+}
+function b64encodeUtf8(str){
+ var bytes=new TextEncoder().encode(str),bin="";
+ for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ return btoa(bin);
+}
+function b64decodeUtf8(b64){
+ var bin=atob(String(b64).replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new TextDecoder().decode(bytes);
+}
+function ghHeaders(){
+ return {Authorization:"Bearer "+syncCfg().token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+}
+function ghGet(){
+ return fetch(GH_API+"?ref=main&t="+Date.now(),{headers:ghHeaders(),cache:"no-store"})
+  .then(function(r){
+   if(r.status===404)return{sha:null,data:{trades:[],lessons:[],deleted:{}}};
+   if(r.status===401||r.status===403)throw new Error("token එක වැරදියි / permission නැහැ ("+r.status+")");
+   if(!r.ok)throw new Error("GitHub read "+r.status);
+   return r.json().then(function(j){
+    return {sha:j.sha,data:JSON.parse(b64decodeUtf8(j.content||""))}});
+  });
+}
+var pushing=false,pushTimer=null;
+function schedulePush(){
+ setDirty(true);syncStatus();
+ if(!syncConnected())return;
+ clearTimeout(pushTimer);pushTimer=setTimeout(function(){ghPush(0)},1500);
+}
+function ghPush(attempt){
+ if(pushing||!syncConnected()){syncStatus();return}
+ pushing=true;syncStatus("🔄 GitHub එකට publish වෙනවා...");
+ ghGet().then(function(remote){
+  var merged=mergeData(localData(),remote.data);
+  merged.updatedAt=new Date().toISOString();
+  applyData(merged);
+  var json=JSON.stringify(merged);
+  if(json.length>9000000)throw new Error("data එක ලොකු වැඩියි ("+(json.length/1048576).toFixed(1)+"MB) — images අඩු කරන්න");
+  var body={message:"Update trade log",content:b64encodeUtf8(json),branch:"main"};
+  if(remote.sha)body.sha=remote.sha;
+  return fetch(GH_API,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders()),body:JSON.stringify(body)});
+ }).then(function(r){
+  pushing=false;
+  if(r.ok){
+   setDirty(false);
+   lastSyncOk=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+   syncStatus();return;
+  }
+  if((r.status===409||r.status===422)&&attempt<2){ghPush(attempt+1);return}
+  throw new Error("GitHub write "+r.status);
+ }).catch(function(e){
+  pushing=false;
+  syncStatus("🔴 Publish බැරි වුණා ("+e.message+") — data මේ device එකේ තියෙනවා, පස්සේ ආයෙ try කරනවා");
+ });
+}
+function syncUpsert(rec){schedulePush()}
+function syncDelete(id){schedulePush()}
+function syncLessons(){schedulePush()}
 function syncLoad(){
- if(!syncConnected()){syncStatus();return}
- var c=syncCfg();syncStatus("🔄 Sheet එකෙන් load වෙනවා...");
- fetch(c.url+"?token="+encodeURIComponent(c.token))
-  .then(function(r){return r.json()})
-  .then(function(j){
-    if(!j||!j.ok)throw new Error((j&&j.error)||"load failed");
-    lastSyncOk=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-    mergeServer(j);flushQueue();syncStatus();
+ syncStatus("🔄 GitHub එකෙන් load වෙනවා...");
+ fetch("trades.json?t="+Date.now(),{cache:"no-store"})
+  .then(function(r){if(!r.ok)throw new Error("trades.json "+r.status);return r.json()})
+  .then(function(remote){
+   var merged=mergeData(localData(),remote);
+   applyData(merged);
+   if(dataDiffers(merged,remote))setDirty(true);
+   lastSyncOk=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+   syncStatus();
+   if(isDirty()&&syncConnected())schedulePush();
   })
-  .catch(function(e){syncStatus("🔴 Sheet load බැරි වුණා ("+e.message+") — local data පෙන්නනවා");flushQueue()});
+  .catch(function(e){
+   syncStatus("🔴 GitHub load බැරි වුණා ("+e.message+") — මේ device එකේ data පෙන්නනවා");
+  });
 }
 document.getElementById("connectbtn").addEventListener("click",function(){
- var url=val("sync_url").trim(),token=val("sync_token").trim();
- if(!url||!token){alert("URL එකයි token එකයි දෙකම දාන්න.");return}
- localStorage.setItem(SKEY,JSON.stringify({url:url,token:token}));
- syncLoad();
+ var token=val("sync_token").trim();
+ if(!token){alert("GitHub token එක දාන්න.");return}
+ localStorage.setItem(SKEY,JSON.stringify({token:token}));
+ syncStatus("🔄 Token එක check වෙනවා...");
+ ghGet().then(function(){
+  syncStatus("🟢 Token එක හරි — connect වුණා");
+  if(isDirty())schedulePush();else syncLoad();
+ }).catch(function(e){
+  localStorage.removeItem(SKEY);
+  syncStatus("🔴 Connect බැරි වුණා ("+e.message+") — token එකයි permission එකයි check කරන්න");
+ });
 });
-document.getElementById("syncnowbtn").addEventListener("click",function(){syncLoad()});
+document.getElementById("syncnowbtn").addEventListener("click",function(){
+ if(syncConnected()&&isDirty())ghPush(0);else syncLoad();
+});
 document.getElementById("disconnectbtn").addEventListener("click",function(){
- if(!confirm("Sheet sync එක disconnect කරන්නද? Local data එහෙමම තියෙනවා."))return;
- localStorage.removeItem(SKEY);setQueue([]);
- setVal("sync_url","");setVal("sync_token","");syncStatus();
+ if(!confirm("GitHub sync එක disconnect කරන්නද? Token එක මේ browser එකෙන් අයින් වෙනවා. Trades එහෙමම තියෙනවා."))return;
+ localStorage.removeItem(SKEY);setVal("sync_token","");syncStatus();
 });
-window.addEventListener("online",flushQueue);
-(function(){var c=syncCfg();if(c.url)setVal("sync_url",c.url);if(c.token)setVal("sync_token",c.token)})();
+window.addEventListener("online",function(){if(isDirty()&&syncConnected())schedulePush()});
+(function(){var c=syncCfg();if(c.token)setVal("sync_token",c.token)})();
 
 buildLessonDropdown("");initDt();render();syncStatus();syncLoad();
 </script>
