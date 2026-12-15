@@ -485,6 +485,12 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 /* trade log v21 image+lessons (2026-12-15) */
 .thumb{width:110px;height:78px;object-fit:cover;border-radius:.6rem;border:1px solid rgba(96,165,250,.6);cursor:pointer;display:block;margin-top:.5rem}
 .imgprev{max-width:220px;max-height:150px;border-radius:.6rem;border:1px solid rgba(96,165,250,.6);display:none;margin-top:.5rem}
+/* paste image v25 (2026-12-15): Ctrl+V snipping-tool paste + drag-drop */
+.imgzone{margin-top:.7rem;border:1px dashed rgba(96,165,250,.55);border-radius:.8rem;padding:.7rem;background:rgba(2,12,38,0)}
+.imgzone:focus{outline:2px solid rgba(147,197,253,.8);outline-offset:2px}
+.imgzone.dragover{border-color:#4ade80;background:rgba(22,101,52,.18)}
+.imgzone .pastehint{color:#93c5fd;font-size:.82rem;line-height:1.6;margin:.5rem 0 0}
+.imgzone .pastehint b{color:#fff}
 .lessonchip{display:inline-block;border:1px solid rgba(251,191,36,.65);color:#fde68a;border-radius:999px;padding:.12rem .6rem;font-size:.78rem;font-weight:700;margin-top:.35rem}
 .lessonrow{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(96,165,250,.25);padding:.55rem 0;overflow-wrap:anywhere}
 .lessonrow span{flex:1;min-width:0}
@@ -535,7 +541,7 @@ body:not(.admin-on) .adminonly{display:none!important}
 <label style="margin-top:.7rem">Loss නම් හේතුව (Loss reason)<textarea id="f_loss" placeholder="Loss වුණා නම් ඇයි? වැරැද්ද මොකක්ද..."></textarea></label>
 <label style="margin-top:.7rem">Lesson එක (ඉගෙනගත්ත දේ)<select id="f_lesson"></select></label>
 <div class="row"><button class="btn ghost small" type="button" id="registrybtn">📚 LESSON REGISTRY — lessons හදන්න</button></div>
-<label style="margin-top:.7rem">Chart image එක (screenshot)<input type="file" id="f_img" accept="image/*"></label>
+<div class="imgzone" id="imgzone" tabindex="0"><label>Chart image එක (screenshot)<input type="file" id="f_img" accept="image/*"></label><p class="pastehint">📋 Snipping tool එකෙන් crop කරලා මෙතන <b>Ctrl+V</b> paste කරන්න පුළුවන් — නැත්නම් image එක මෙතනට drag කරලා දාන්න, හරි Choose File එකෙන් ගන්න.</p></div>
 <img class="imgprev" id="imgprev" alt="chart preview">
 <div class="row"><button class="btn ghost small" type="button" id="imgremove" style="display:none">IMAGE එක අයින් කරන්න</button></div>
 <p class="warn" id="imgwarn"></p>
@@ -677,10 +683,62 @@ document.getElementById("registrybtn").addEventListener("click",openRegistry);
 document.getElementById("addlessonbtn").addEventListener("click",addLesson);
 document.getElementById("newlesson").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addLesson()}});
 document.getElementById("imgremove").addEventListener("click",function(){setPendingImage("")});
+function acceptImageFile(f){
+ if(!f)return false;
+ if(f.type&&f.type.indexOf("image/")!==0){alert("මේක image එකක් නෙවෙයි. Chart screenshot එකක් paste කරන්න.");return false}
+ compressImage(f,function(out){setPendingImage(out);storageWarn()});
+ return true;
+}
 document.getElementById("f_img").addEventListener("change",function(){
- var f=this.files&&this.files[0];if(!f)return;
- compressImage(f,function(out){setPendingImage(out)});
+ acceptImageFile(this.files&&this.files[0]);
 });
+/* Ctrl+V paste (Lakshitha 2026-12-15): he crops with the snipping tool
+   and pastes. Works on the image zone and anywhere while the add/edit
+   form is open (admin logged in), except when pasting text into a
+   text field/textarea/select — that paste stays normal. */
+function imageFromClipboard(e){
+ var items=(e.clipboardData&&e.clipboardData.items)||[];
+ for(var i=0;i<items.length;i++){
+  if(items[i].kind==="file"&&items[i].type.indexOf("image/")===0){
+   return items[i].getAsFile();
+  }
+ }
+ var files=(e.clipboardData&&e.clipboardData.files)||[];
+ for(var j=0;j<files.length;j++){
+  if(files[j].type&&files[j].type.indexOf("image/")===0)return files[j];
+ }
+ return null;
+}
+function handleImagePaste(e){
+ if(!document.body.classList.contains("admin-on"))return;
+ var t=e.target,tag=t&&t.tagName;
+ var inText=(tag==="TEXTAREA"||tag==="SELECT"||
+   (tag==="INPUT"&&/^(text|number|password|search|url|email|tel|datetime-local|date|time)$/i.test(t.type||"text")));
+ if(inText)return; /* normal text paste into fields */
+ var f=imageFromClipboard(e);
+ if(f&&acceptImageFile(f)){
+  e.preventDefault();
+  var z=document.getElementById("imgzone");
+  if(z)z.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+}
+document.addEventListener("paste",handleImagePaste);
+/* drag & drop bonus onto the image zone */
+(function(){
+ var z=document.getElementById("imgzone");if(!z)return;
+ ["dragenter","dragover"].forEach(function(ev){
+  z.addEventListener(ev,function(e){e.preventDefault();z.classList.add("dragover")});
+ });
+ ["dragleave","drop"].forEach(function(ev){
+  z.addEventListener(ev,function(e){e.preventDefault();z.classList.remove("dragover")});
+ });
+ z.addEventListener("drop",function(e){
+  var files=(e.dataTransfer&&e.dataTransfer.files)||[];
+  for(var i=0;i<files.length;i++){
+   if(files[i].type&&files[i].type.indexOf("image/")===0){acceptImageFile(files[i]);break}
+  }
+ });
+})();
 ["registrypop","imgpop","loginpop"].forEach(function(id){
  document.getElementById(id).addEventListener("click",function(e){if(e.target===this){this.style.display="none"}});
 });
