@@ -481,6 +481,15 @@ textarea{min-height:3.2rem;resize:vertical}
 table{width:100%;border-collapse:collapse;color:#e2e8f0;font-size:.85rem}
 th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-align:left;overflow-wrap:anywhere}
 @media(max-width:560px){main{padding:.7rem}.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* trade log v21 image+lessons (2026-12-15) */
+.thumb{width:110px;height:78px;object-fit:cover;border-radius:.6rem;border:1px solid rgba(96,165,250,.6);cursor:pointer;display:block;margin-top:.5rem}
+.imgprev{max-width:220px;max-height:150px;border-radius:.6rem;border:1px solid rgba(96,165,250,.6);display:none;margin-top:.5rem}
+.lessonchip{display:inline-block;border:1px solid rgba(251,191,36,.65);color:#fde68a;border-radius:999px;padding:.12rem .6rem;font-size:.78rem;font-weight:700;margin-top:.35rem}
+.lessonrow{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(96,165,250,.25);padding:.55rem 0;overflow-wrap:anywhere}
+.lessonrow span{flex:1;min-width:0}
+.bigimg{width:100%;max-height:75dvh;object-fit:contain;border-radius:.7rem}
+.warn{color:#fde68a;font-size:.82rem;line-height:1.6}
 </style>
 </head>
 <body>
@@ -510,7 +519,15 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 <label>R result<input type="number" step="any" id="f_r" placeholder="උදා: 1.5 / -1"></label>
 <label>P/L $<input type="number" step="any" id="f_pl" placeholder="උදා: 25 / -12.5"></label>
 </div>
-<label style="margin-top:.7rem">Setup / Notes<textarea id="f_notes" placeholder="Setup එක, හේතුව, ඉගෙනගත්ත දේ..."></textarea></label>
+<label style="margin-top:.7rem">Trade එක ගත්ත හේතුව (Reason)<textarea id="f_reason" placeholder="ඇයි මේ trade එක ගත්තේ? Setup එක / confirmation එක..."></textarea></label>
+<label style="margin-top:.7rem">Loss නම් හේතුව (Loss reason)<textarea id="f_loss" placeholder="Loss වුණා නම් ඇයි? වැරැද්ද මොකක්ද..."></textarea></label>
+<label style="margin-top:.7rem">Lesson එක (ඉගෙනගත්ත දේ)<select id="f_lesson"></select></label>
+<div class="row"><button class="btn ghost small" type="button" id="registrybtn">📚 LESSON REGISTRY — lessons හදන්න</button></div>
+<label style="margin-top:.7rem">Chart image එක (screenshot)<input type="file" id="f_img" accept="image/*"></label>
+<img class="imgprev" id="imgprev" alt="chart preview">
+<div class="row"><button class="btn ghost small" type="button" id="imgremove" style="display:none">IMAGE එක අයින් කරන්න</button></div>
+<p class="warn" id="imgwarn"></p>
+<label style="margin-top:.7rem">Setup / Notes<textarea id="f_notes" placeholder="අනිත් notes..."></textarea></label>
 <div class="row"><button class="btn" type="submit" id="savebtn">SAVE TRADE</button><button class="btn ghost" type="button" id="cancelbtn" style="display:none">CANCEL EDIT</button><button class="btn ghost" type="button" id="csvbtn">⬇ EXPORT CSV</button></div>
 </form>
 </section>
@@ -518,15 +535,68 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 <h2>MY TRADES — මගේ trades</h2>
 <div id="list"></div>
 </section>
+
+<div class="backdrop" id="registrypop" style="display:none"><div class="panel"><div class="phead"><div class="grow"><h3>📚 LESSON REGISTRY</h3><p class="note">Lessons මෙතන add/edit/delete කරන්න. Dropdown එකට එවෙලේම update වෙනවා.</p></div><button class="xbtn" type="button" onclick="closeRegistry()">✕</button></div>
+<div class="pbody"><div class="row"><input id="newlesson" placeholder="අලුත් lesson එක..." style="flex:1;min-width:180px"><button class="btn small" type="button" id="addlessonbtn">ADD</button></div><div id="lessonlist"></div></div>
+<div class="pfoot"><button class="closebtn" type="button" onclick="closeRegistry()">වහන්න</button></div></div></div>
+<div class="backdrop" id="imgpop" style="display:none"><div class="panel wide"><div class="phead"><div class="grow"><h3>CHART IMAGE</h3></div><button class="xbtn" type="button" onclick="closeImg()">✕</button></div>
+<div class="pbody"><img class="bigimg" id="bigimg" alt="chart"></div>
+<div class="pfoot"><button class="closebtn" type="button" onclick="closeImg()">වහන්න</button></div></div></div>
 </main>
 <script>
-var KEY="fnTradeLogV1",editId=null;
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-function save(t){localStorage.setItem(KEY,JSON.stringify(t))}
+var KEY="fnTradeLogV1",LKEY="fnLessonRegistryV1",editId=null,pendingImage="";
+var SEED=["News වෙලාවේ trade කළා","SL එක move කළා","Plan එක follow කළේ නැහැ","Overtrade කළා","Confirmation නැතුව entry ගත්තා","FOMO නිසා entry ගත්තා","Risk එක වැඩියෙන් ගත්තා","TP එක කලින් close කළා"];
+function load(){try{var t=JSON.parse(localStorage.getItem(KEY))||[];return t.map(function(x){x.reason=x.reason||"";x.lossReason=x.lossReason||"";x.lesson=x.lesson||"";x.image=x.image||"";return x})}catch(e){return[]}}
+function save(t){try{localStorage.setItem(KEY,JSON.stringify(t));return true}catch(e){alert("⚠️ Save කරන්න බැරි වුණා — browser storage පිරී ඇත. Images ගොඩක් ලොකුයි වෙන්න පුළුවන්. පරණ trades/images අයින් කරලා හරි, CSV export එකක් අරන් හරි ආයෙ try කරන්න.");return false}}
+function loadLessons(){try{var l=JSON.parse(localStorage.getItem(LKEY));if(Array.isArray(l))return l}catch(e){}localStorage.setItem(LKEY,JSON.stringify(SEED));return SEED.slice()}
+function saveLessons(l){try{localStorage.setItem(LKEY,JSON.stringify(l))}catch(e){alert("Lessons save කරන්න බැරි වුණා — storage පිරී ඇත.")}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
 function fmt(n,d){return n==null?"—":(n>0?"+":"")+n.toFixed(d==null?2:d)}
 function cls(n){return n>0?"pos":n<0?"neg":""}
+function buildLessonDropdown(sel){
+ var l=loadLessons(),h='<option value="">— Lesson එකක් නැහැ / Other —</option>';
+ l.forEach(function(x){h+='<option'+(x===sel?" selected":"")+'>'+esc(x)+'</option>'});
+ if(sel&&l.indexOf(sel)<0)h+='<option selected>'+esc(sel)+' (registry එකේ නැහැ)</option>';
+ document.getElementById("f_lesson").innerHTML=h;
+}
+function renderLessons(){
+ var l=loadLessons();
+ document.getElementById("lessonlist").innerHTML=l.length?l.map(function(x,i){
+  return '<div class="lessonrow"><span>'+esc(x)+'</span><button class="btn ghost small" type="button" onclick="editLesson('+i+')">EDIT</button><button class="btn ghost small" type="button" onclick="delLesson('+i+')">DELETE</button></div>'}).join(""):'<p class="note">Lessons නැහැ. උඩින් add කරන්න.</p>';
+}
+function openRegistry(){renderLessons();document.getElementById("registrypop").style.display="flex"}
+function closeRegistry(){document.getElementById("registrypop").style.display="none"}
+function addLesson(){var v=document.getElementById("newlesson").value.trim();if(!v)return;var l=loadLessons();if(l.indexOf(v)>=0){alert("මේ lesson එක දැනටමත් තියෙනවා.");return}l.push(v);saveLessons(l);document.getElementById("newlesson").value="";renderLessons();buildLessonDropdown(v)}
+function editLesson(i){var l=loadLessons(),v=prompt("Lesson එක හදන්න:",l[i]);if(v==null)return;v=v.trim();if(!v)return;l[i]=v;saveLessons(l);renderLessons();buildLessonDropdown(document.getElementById("f_lesson").value)}
+function delLesson(i){var l=loadLessons();if(!confirm("මේ lesson එක delete කරන්නද?\n"+l[i]))return;l.splice(i,1);saveLessons(l);renderLessons();buildLessonDropdown(document.getElementById("f_lesson").value)}
+function openImg(id){var x=load().filter(function(a){return a.id===id})[0];if(!x||!x.image)return;document.getElementById("bigimg").src=x.image;document.getElementById("imgpop").style.display="flex"}
+function closeImg(){document.getElementById("imgpop").style.display="none";document.getElementById("bigimg").src=""}
+function setPendingImage(src){
+ pendingImage=src||"";
+ var p=document.getElementById("imgprev");
+ if(pendingImage){p.src=pendingImage;p.style.display="block";document.getElementById("imgremove").style.display=""}
+ else{p.src="";p.style.display="none";document.getElementById("imgremove").style.display="none";document.getElementById("f_img").value=""}
+}
+function compressImage(file,cb){
+ var img=new Image(),url=URL.createObjectURL(file);
+ img.onload=function(){
+  var max=1280,w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h));
+  w=Math.round(w*sc);h=Math.round(h*sc);
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+  var q=0.72,out=c.toDataURL("image/jpeg",q);
+  while(out.length>650000&&q>0.35){q-=0.12;out=c.toDataURL("image/jpeg",q)}
+  cb(out);
+ };
+ img.onerror=function(){URL.revokeObjectURL(url);alert("Image එක කියවන්න බැරි වුණා. වෙන image එකක් try කරන්න.")};
+ img.src=url;
+}
+function storageWarn(){
+ var total=0;try{for(var k in localStorage){if(localStorage.hasOwnProperty(k))total+=(localStorage.getItem(k)||"").length}}catch(e){}
+ var mb=total/1048576;
+ document.getElementById("imgwarn").textContent=mb>3.5?"⚠️ Storage "+mb.toFixed(1)+"MB පිරිලා — තව images දැම්මොත් save නොවෙන්න පුළුවන්. CSV backup එකක් ගන්න.":"";
+}
 function render(){
  var t=load().sort(function(a,b){return String(b.dt).localeCompare(String(a.dt))});
  var closed=t.filter(function(x){return x.result!=="Open"});
@@ -546,36 +616,59 @@ function render(){
   rows+="<tr><td>"+p+"</td><td>"+a.length+"</td><td>"+(c.length?Math.round(w/c.length*100)+"%":"—")+"</td><td class='"+cls(r)+"'>"+fmt(r)+"R</td><td class='"+cls(pl)+"'>$"+fmt(pl)+"</td></tr>"});
  document.getElementById("pairbreak").innerHTML=rows?'<h2 style="margin-top:1rem">PER-PAIR BREAKDOWN</h2><table><tr><th>PAIR</th><th>TRADES</th><th>WIN %</th><th>NET R</th><th>NET P/L</th></tr>'+rows+"</table>":"";
  var list=document.getElementById("list");
- if(!t.length){list.innerHTML='<p class="note">තාම trades නැහැ. උඩ form එකෙන් පළවෙනි trade එක දාන්න.</p>';return}
+ if(!t.length){list.innerHTML='<p class="note">තාම trades නැහැ. උඩ form එකෙන් පළවෙනි trade එක දාන්න.</p>';storageWarn();return}
  list.innerHTML=t.map(function(x){
   var rc=x.result==="Win"?"win":x.result==="Loss"?"loss":x.result==="Breakeven"?"be":"open";
   var meta=[x.dt?x.dt.replace("T"," "):"",x.entry!==""&&x.entry!=null?"Entry "+x.entry:"",x.sl?"SL "+x.sl:"",x.tp?"TP "+x.tp:"",x.exit?"Exit "+x.exit:"",x.lot?"Lot "+x.lot:"",x.risk?"Risk "+x.risk+"%":""].filter(Boolean).join(" · ");
   return '<div class="trade"><div class="top"><b style="color:#fff">'+esc(x.pair)+' <span class="'+(x.dir==="Buy"?"buy":"sell")+'">'+esc(x.dir)+'</span></b><span class="chip '+rc+'">'+esc(x.result)+'</span></div>'+
-  '<div class="meta">'+esc(meta)+'<br>R: <b class="'+cls(num(x.r))+'">'+(x.r===""||x.r==null?"—":fmt(num(x.r))+"R")+'</b> · P/L: <b class="'+cls(num(x.pl))+'">'+(x.pl===""||x.pl==null?"—":"$"+fmt(num(x.pl)))+'</b>'+(x.notes?'<br>'+esc(x.notes):"")+'</div>'+
+  '<div class="meta">'+esc(meta)+'<br>R: <b class="'+cls(num(x.r))+'">'+(x.r===""||x.r==null?"—":fmt(num(x.r))+"R")+'</b> · P/L: <b class="'+cls(num(x.pl))+'">'+(x.pl===""||x.pl==null?"—":"$"+fmt(num(x.pl)))+'</b>'+
+  (x.reason?'<br><b>හේතුව:</b> '+esc(x.reason):"")+
+  (x.lossReason?'<br><b>Loss හේතුව:</b> '+esc(x.lossReason):"")+
+  (x.notes?'<br>'+esc(x.notes):"")+'</div>'+
+  (x.lesson?'<span class="lessonchip">📚 '+esc(x.lesson)+'</span>':"")+
+  (x.image?'<img class="thumb" src="'+x.image+'" alt="chart" onclick="openImg(\''+x.id+'\')">':"")+
   '<div class="row"><button class="btn ghost small" onclick="editTrade(\''+x.id+'\')">EDIT</button><button class="btn ghost small" onclick="delTrade(\''+x.id+'\')">DELETE</button></div></div>'}).join("");
+ storageWarn();
 }
 function val(id){return document.getElementById(id).value}
 function setVal(id,v){document.getElementById(id).value=v==null?"":v}
-document.getElementById("tform").addEventListener("submit",function(e){e.preventDefault();
- var t=load(),rec={id:editId||String(Date.now()),dt:val("f_dt"),pair:val("f_pair"),dir:val("f_dir"),entry:val("f_entry"),sl:val("f_sl"),tp:val("f_tp"),exit:val("f_exit"),lot:val("f_lot"),risk:val("f_risk"),result:val("f_result"),r:val("f_r"),pl:val("f_pl"),notes:val("f_notes")};
- if(editId){t=t.map(function(x){return x.id===editId?rec:x})}else{t.push(rec)}
- save(t);editId=null;this.reset();initDt();
+function resetForm(){
+ editId=null;document.getElementById("tform").reset();initDt();setPendingImage("");buildLessonDropdown("");
  document.getElementById("formtitle").textContent="ADD TRADE — අලුත් trade එකක් දාන්න";
  document.getElementById("savebtn").textContent="SAVE TRADE";
- document.getElementById("cancelbtn").style.display="none";render()});
+ document.getElementById("cancelbtn").style.display="none";
+}
+document.getElementById("tform").addEventListener("submit",function(e){e.preventDefault();
+ var t=load(),rec={id:editId||String(Date.now()),dt:val("f_dt"),pair:val("f_pair"),dir:val("f_dir"),entry:val("f_entry"),sl:val("f_sl"),tp:val("f_tp"),exit:val("f_exit"),lot:val("f_lot"),risk:val("f_risk"),result:val("f_result"),r:val("f_r"),pl:val("f_pl"),reason:val("f_reason"),lossReason:val("f_loss"),lesson:val("f_lesson"),image:pendingImage,notes:val("f_notes")};
+ if(editId){t=t.map(function(x){return x.id===editId?rec:x})}else{t.push(rec)}
+ if(!save(t))return;
+ resetForm();render()});
 function editTrade(id){var x=load().filter(function(a){return a.id===id})[0];if(!x)return;editId=id;
- setVal("f_dt",x.dt);setVal("f_pair",x.pair);setVal("f_dir",x.dir);setVal("f_entry",x.entry);setVal("f_sl",x.sl);setVal("f_tp",x.tp);setVal("f_exit",x.exit);setVal("f_lot",x.lot);setVal("f_risk",x.risk);setVal("f_result",x.result);setVal("f_r",x.r);setVal("f_pl",x.pl);setVal("f_notes",x.notes);
+ setVal("f_dt",x.dt);setVal("f_pair",x.pair);setVal("f_dir",x.dir);setVal("f_entry",x.entry);setVal("f_sl",x.sl);setVal("f_tp",x.tp);setVal("f_exit",x.exit);setVal("f_lot",x.lot);setVal("f_risk",x.risk);setVal("f_result",x.result);setVal("f_r",x.r);setVal("f_pl",x.pl);setVal("f_reason",x.reason);setVal("f_loss",x.lossReason);setVal("f_notes",x.notes);
+ buildLessonDropdown(x.lesson);setPendingImage(x.image);
  document.getElementById("formtitle").textContent="EDIT TRADE — trade එක හදන්න";
  document.getElementById("savebtn").textContent="UPDATE TRADE";
  document.getElementById("cancelbtn").style.display="";window.scrollTo({top:0,behavior:"smooth"})}
 function delTrade(id){if(!confirm("මේ trade එක delete කරන්නද?"))return;save(load().filter(function(x){return x.id!==id}));render()}
-document.getElementById("cancelbtn").addEventListener("click",function(){editId=null;document.getElementById("tform").reset();initDt();this.style.display="none";document.getElementById("savebtn").textContent="SAVE TRADE";document.getElementById("formtitle").textContent="ADD TRADE — අලුත් trade එකක් දාන්න"});
+document.getElementById("cancelbtn").addEventListener("click",resetForm);
+document.getElementById("registrybtn").addEventListener("click",openRegistry);
+document.getElementById("addlessonbtn").addEventListener("click",addLesson);
+document.getElementById("newlesson").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addLesson()}});
+document.getElementById("imgremove").addEventListener("click",function(){setPendingImage("")});
+document.getElementById("f_img").addEventListener("change",function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ compressImage(f,function(out){setPendingImage(out)});
+});
+["registrypop","imgpop"].forEach(function(id){
+ document.getElementById(id).addEventListener("click",function(e){if(e.target===this){this.style.display="none"}});
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeRegistry();closeImg()}});
 document.getElementById("csvbtn").addEventListener("click",function(){
- var t=load(),head=["date_time","pair","direction","entry","sl","tp","exit","lot","risk_pct","result","r","pl_usd","notes"];
- var lines=[head.join(",")].concat(t.map(function(x){return[x.dt,x.pair,x.dir,x.entry,x.sl,x.tp,x.exit,x.lot,x.risk,x.result,x.r,x.pl,x.notes].map(function(v){return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(",")}));
- var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="trade-log.csv";a.click()});
+ var t=load(),head=["date_time","pair","direction","entry","sl","tp","exit","lot","risk_pct","result","r","pl_usd","reason","loss_reason","lesson","image_present","notes"];
+ var lines=[head.join(",")].concat(t.map(function(x){return[x.dt,x.pair,x.dir,x.entry,x.sl,x.tp,x.exit,x.lot,x.risk,x.result,x.r,x.pl,x.reason,x.lossReason,x.lesson,x.image?"yes":"no",x.notes].map(function(v){return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(",")}));
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download="trade-log.csv";a.click()});
 function initDt(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());setVal("f_dt",d.toISOString().slice(0,16))}
-initDt();render();
+buildLessonDropdown("");initDt();render();
 </script>
 </body>
 </html>
