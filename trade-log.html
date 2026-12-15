@@ -710,7 +710,7 @@ function initDt(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffs
    stored in this browser localStorage. */
 var DKEY="fnTradeDirtyV1",DELKEY="fnTradeDeletedV1";
 var BKEY="fnAdminBackendV1",SESSKEY="fnAdminSessionV1";
-var DEFAULT_BACKEND=""; /* Rocky: hardcode /exec URL here after deploy */
+var DEFAULT_BACKEND="https://script.google.com/macros/s/AKfycbzhmFLnwe9xZd3l5s-PBo4NtXa5sU3KR-WHa-vc5ZTl1iBxMZ8dJ1bS_zftcVOELRoS/exec"; /* deployed 2026-12-15, Lakshitha */
 function backendUrl(){
  var u="";try{u=localStorage.getItem(BKEY)||""}catch(e){}
  return (u||DEFAULT_BACKEND||"").trim();
