@@ -490,7 +490,13 @@ th,td{padding:.45rem .4rem;border-bottom:1px solid rgba(96,165,250,.25);text-ali
 .lessonrow span{flex:1;min-width:0}
 .bigimg{width:100%;max-height:75dvh;object-fit:contain;border-radius:.7rem}
 .warn{color:#fde68a;font-size:.82rem;line-height:1.6}
-/* admin login v23 (2026-12-15): edit controls only when logged in */
+/* admin login v24 (2026-12-15): login top-right, auto-sync on change */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.adminbar{display:flex;align-items:center;gap:.5rem;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.adminbar .syncstatus{font-size:.78rem;margin:0;color:#bfdbfe;white-space:nowrap}
+#adminname{color:#4ade80;font-weight:700;font-size:.82rem;white-space:nowrap}
+@media(max-width:560px){.adminbar .syncstatus{white-space:normal;text-align:right}}
+/* admin login v23: edit controls only when logged in */
 body:not(.admin-on) .adminonly{display:none!important}
 .loginerr{color:#fca5a5;font-weight:700;font-size:.88rem;min-height:1.2em}
 /* sheet sync v22 (2026-12-15) */
@@ -502,25 +508,11 @@ body:not(.admin-on) .adminonly{display:none!important}
 <body>
 <div class="fn-radar" aria-hidden="true"><i></i><b></b></div><div class="fn-glow" aria-hidden="true"></div><div class="fn-bg" aria-hidden="true"></div><div class="fn-radar2" aria-hidden="true"><i></i><b></b></div><div class="fn-glow2" aria-hidden="true"></div><div class="fn-glow3" aria-hidden="true"></div>
 <main>
-<a class="backbtn" href="index.html">← BACK — මුල් page එකට</a>
+<div class="topbar"><a class="backbtn" href="index.html">← BACK — මුල් page එකට</a><div class="adminbar"><span class="syncstatus" id="syncstatus">🔄</span><span id="adminname" class="adminonly"></span><button class="btn small" type="button" id="adminloginbtn">🔐 LOGIN</button><button class="btn ghost small adminonly" type="button" id="adminlogoutbtn">LOGOUT</button></div></div>
 <section class="glass">
 <h1>📒 TRADE LOG</h1>
-<p class="note">ඔයාගේ manual trades මෙතන record කරන්න. <b>බලන්න login ඕනේ නැහැ</b> — කොහෙන් බැලුවත්, මොන phone/PC/browser එකෙන් බැලුවත් trades පේනවා. Trade එකක් <b>add/edit/delete කරන්න ADMIN LOGIN</b> වෙන්න ඕනේ — login වුණාම ඕනෑම device එකකින් edit කරන්න පුළුවන්. <b>⚠️ Repo එක public නිසා trades හැමෝටම පේනවා.</b></p>
 <div class="stats" id="stats"></div>
 <div id="pairbreak"></div>
-</section>
-<section class="glass">
-<h2>🔐 ADMIN LOGIN — edit කරන්න login වෙන්න</h2>
-<p class="syncstatus" id="syncstatus">🔄 Load වෙනවා...</p>
-<div class="row"><button class="btn small" type="button" id="adminloginbtn">🔐 ADMIN LOGIN</button><button class="btn ghost small adminonly" type="button" id="adminlogoutbtn">LOGOUT</button><button class="btn ghost small" type="button" id="syncnowbtn">↻ SYNC NOW</button></div>
-<p class="note"><b>බලන්න login ඕනේ නැහැ</b> — ඕනෑම device එකකින් trades පේනවා (read-only). <b>Login වුණාම ඕනෑම device එකකින් add/edit/delete කරන්න පුළුවන්</b> — GitHub token එක device වලට දාන්න ඕනේ නැහැ, ඒක backend එකේ රහසින් තියෙනවා. Password එක page code එකේ නැහැ. <b>⚠️ Data එක public:</b> link එක තියෙන ඕනෑම කෙනෙක්ට trades + chart images පේනවා.</p>
-<details><summary class="note" style="cursor:pointer">⚙️ Backend settings (එක පාරයි)</summary>
-<div class="syncgrid" style="margin-top:.6rem">
-<label>Backend URL එක (Apps Script /exec link එක)<input id="backend_url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
-</div>
-<div class="row"><button class="btn ghost small" type="button" id="backendsavebtn">BACKEND URL එක SAVE කරන්න</button></div>
-<p class="note">Backend එක deploy කළාට පස්සේ එන <b>/exec</b> URL එක මෙතන දාන්න. මේ device එකේ save වෙනවා; වෙන device එකකින් login වෙන්න නම් එතනත් එක පාරක් දාන්න ඕනේ (Rocky ට කිව්වොත් page එකටම hardcode කරන්න පුළුවන්, එතකොට කොහෙන්වත් දාන්න ඕනේ නැහැ).</p>
-</details>
 </section>
 <section class="glass adminonly">
 <h2 id="formtitle">ADD TRADE — අලුත් trade එකක් දාන්න</h2>
@@ -557,7 +549,7 @@ body:not(.admin-on) .adminonly{display:none!important}
 <div id="list"></div>
 </section>
 
-<div class="backdrop" id="loginpop" style="display:none"><div class="panel"><div class="phead"><div class="grow"><h3>🔐 ADMIN LOGIN</h3><p class="note">Login වුණාම මේ device එකෙන් trades add/edit/delete කරන්න පුළුවන්. Session එක දවස් 7ක් තියෙනවා.</p></div><button class="xbtn" type="button" onclick="closeLogin()">✕</button></div>
+<div class="backdrop" id="loginpop" style="display:none"><div class="panel"><div class="phead"><div class="grow"><h3>🔐 ADMIN LOGIN</h3></div><button class="xbtn" type="button" onclick="closeLogin()">✕</button></div>
 <div class="pbody"><form id="loginform">
 <label>Username<input id="login_user" autocomplete="username" required></label>
 <label style="margin-top:.7rem">Password<input id="login_pass" type="password" autocomplete="current-password" required></label>
@@ -709,12 +701,9 @@ function initDt(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffs
    code. Session = HMAC-signed token from backend, 7-day expiry,
    stored in this browser localStorage. */
 var DKEY="fnTradeDirtyV1",DELKEY="fnTradeDeletedV1";
-var BKEY="fnAdminBackendV1",SESSKEY="fnAdminSessionV1";
+var SESSKEY="fnAdminSessionV1";
 var DEFAULT_BACKEND="https://script.google.com/macros/s/AKfycbzhmFLnwe9xZd3l5s-PBo4NtXa5sU3KR-WHa-vc5ZTl1iBxMZ8dJ1bS_zftcVOELRoS/exec"; /* deployed 2026-12-15, Lakshitha */
-function backendUrl(){
- var u="";try{u=localStorage.getItem(BKEY)||""}catch(e){}
- return (u||DEFAULT_BACKEND||"").trim();
-}
+function backendUrl(){return (DEFAULT_BACKEND||"").trim()}
 function adminSession(){
  try{var s=JSON.parse(localStorage.getItem(SESSKEY));return adminSessionValid(s,Date.now())?s:null}catch(e){return null}
 }
@@ -738,11 +727,12 @@ function applyAdminUi(){
  var s=adminSession();
  document.body.classList.toggle("admin-on",!!s);
  document.getElementById("adminloginbtn").style.display=s?"none":"";
+ document.getElementById("adminname").textContent=s?("🟢 "+s.username):"";
  syncStatus();
 }
 function openLogin(){
  if(!backendUrl()){
-  alert("Backend URL එක තාම දාලා නැහැ. ADMIN LOGIN box එකේ ⚙️ Backend settings වලින් Apps Script /exec URL එක දාන්න (guide එක බලන්න).");
+  alert("Backend එක නැහැ.");
   return;
  }
  document.getElementById("loginerr").textContent="";
@@ -777,10 +767,10 @@ function syncStatus(msg){
  var el=document.getElementById("syncstatus");if(!el)return;
  if(msg){el.textContent=msg;return}
  var s=adminSession();
- if(s&&isDirty())el.textContent="🟡 Publish pending — backend එකට යවන්න තියෙනවා ("+s.username+")";
- else if(s)el.textContent="🟢 Admin login වෙලා: "+s.username+(lastSyncOk?" · synced "+lastSyncOk:"");
- else if(isDirty())el.textContent="🟡 මේ device එකේ වෙනස්කම් තියෙනවා — publish කරන්න ADMIN LOGIN වෙන්න";
- else el.textContent="⚪ Read-only — login නැතුව trades බලන්න පුළුවන්. Edit කරන්න ADMIN LOGIN වෙන්න";
+ if(s&&isDirty())el.textContent="🟡 sync pending";
+ else if(s)el.textContent="🟢 synced"+(lastSyncOk?" "+lastSyncOk:"");
+ else if(isDirty())el.textContent="🟡 login වෙන්න";
+ else el.textContent="⚪ read-only";
 }
 function localData(){
  var del={};try{del=JSON.parse(localStorage.getItem(DELKEY))||{}; }catch(e){}
@@ -816,42 +806,44 @@ function dataDiffers(a,b){
   (!!a.lessonsUpdatedAt&&JSON.stringify(a.lessons)!==JSON.stringify(b.lessons||[]))||
   JSON.stringify(a.deleted)!==JSON.stringify(b.deleted||{});
 }
-var pushing=false,pushTimer=null;
+var pushing=false,pushTimer=null,pushQueued=false;
 function schedulePush(){
  setDirty(true);syncStatus();
  if(!isAdmin())return;
- clearTimeout(pushTimer);pushTimer=setTimeout(backendPush,1500);
+ clearTimeout(pushTimer);pushTimer=setTimeout(backendPush,300); /* auto-sync on change */
 }
 function backendPush(){
- if(pushing)return;
+ if(pushing){pushQueued=true;return}
  var s=adminSession();
  if(!s){syncStatus();return}
  var data=localData();
  if(JSON.stringify(data).length>9000000){
-  syncStatus("🔴 Data එක ලොකු වැඩියි — chart images අඩු කරන්න");return;
+  syncStatus("🔴 data ලොකු වැඩියි");return;
  }
- pushing=true;syncStatus("🔄 Backend එක හරහා GitHub එකට save වෙනවා...");
+ pushing=true;syncStatus("🔄 syncing...");
  backendCall({action:"save",session:s.token,data:data})
  .then(function(res){
   pushing=false;
   if(!res.ok){
-   if(res.auth){setSession(null);syncStatus("🔴 Session එක ඉවරයි — ආයෙ ADMIN LOGIN වෙන්න");return}
+   if(res.auth){setSession(null);syncStatus("🔴 session ඉවරයි — login වෙන්න");return}
    throw new Error(res.error||"Save බැරි වුණා");
   }
   if(res.data)applyData(mergeData(localData(),res.data));
-  setDirty(false);
   lastSyncOk=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  if(pushQueued){pushQueued=false;setDirty(true);backendPush();return}
+  setDirty(false);
   syncStatus();
  }).catch(function(e){
-  pushing=false;
-  syncStatus("🔴 Save බැරි වුණා ("+e.message+") — data මේ device එකේ තියෙනවා, පස්සේ ආයෙ try කරනවා");
+  pushing=false;pushQueued=false;
+  syncStatus("🔴 sync බැරි වුණා — ආයෙ try කරනවා");
+  setTimeout(function(){if(isDirty()&&isAdmin())backendPush()},30000);
  });
 }
 function syncUpsert(rec){schedulePush()}
 function syncDelete(id){schedulePush()}
 function syncLessons(){schedulePush()}
 function syncLoad(){
- syncStatus("🔄 Load වෙනවා...");
+ syncStatus("🔄 loading...");
  fetch("trades.json?t="+Date.now(),{cache:"no-store"})
   .then(function(r){if(!r.ok)throw new Error("trades.json "+r.status);return r.json()})
   .then(function(remote){
@@ -863,7 +855,7 @@ function syncLoad(){
    if(isDirty()&&isAdmin())schedulePush();
   })
   .catch(function(e){
-   syncStatus("🔴 Load බැරි වුණා ("+e.message+") — මේ device එකේ data පෙන්නනවා");
+   syncStatus("🔴 load බැරි වුණා");
   });
 }
 document.getElementById("adminloginbtn").addEventListener("click",openLogin);
@@ -883,21 +875,8 @@ document.getElementById("loginform").addEventListener("submit",function(e){
  .catch(function(ex){err.textContent="🔴 "+ex.message})
  .then(function(){btn.disabled=false;btn.textContent="LOGIN"});
 });
-document.getElementById("backendsavebtn").addEventListener("click",function(){
- var u=val("backend_url").trim();
- if(u&&u.indexOf("https://")!==0){alert("Backend URL එක https:// වලින් පටන් ගන්න ඕනේ.");return}
- try{
-  if(u)localStorage.setItem(BKEY,u);else localStorage.removeItem(BKEY);
- }catch(e){}
- alert(u?"Backend URL එක save වුණා. දැන් ADMIN LOGIN වෙන්න පුළුවන්.":"Backend URL එක අයින් වුණා.");
- syncStatus();
-});
-document.getElementById("syncnowbtn").addEventListener("click",function(){
- if(isAdmin()&&isDirty())backendPush();else syncLoad();
-});
 window.addEventListener("online",function(){if(isDirty()&&isAdmin())schedulePush()});
 (function(){
- setVal("backend_url",backendUrl());
  /* drop old per-device GitHub token: admin login replaces it */
  try{localStorage.removeItem("fnGithubSyncV1")}catch(e){}
  applyAdminUi();
