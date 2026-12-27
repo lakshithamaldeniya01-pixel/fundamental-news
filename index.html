@@ -1030,7 +1030,7 @@ function render(){
   h+=upcoming();
   h+='<div id="news-slot">'+newsHtml()+"</div>";
   h+='<p class="notice">📥 <b>මේක snapshot එකක්</b> — '+esc(DATA.asOfColombo)+' (Colombo) වෙලාවේ data එක මෙතන තියෙන්නේ.'+(DATA.lightUpdate?' '+esc(DATA.lightUpdate.labelSi):'')+' අලුත් data ඕනේ නම් WhatsApp එකෙන් <b>"up"</b> කියලා එවලා, update වුණා කියලා message එක ආවම මේ page එකම refresh කරන්න. Popup, filter වගේ buttons මේ page එකෙත් වැඩ කරනවා.</p>';
-  h+='<footer>මේක fundamental analysis / information විතරයි — buy/sell signals නෙවෙයි. Trade එකක් ගන්න කලින් ඔයාගේම analysis එකත් එක්ක බලන්න.</footer>';
+  h+='<footer>මේක fundamental analysis / information විතරයි — buy/sell signals නෙවෙයි. Trade එකක් ගන්න කලින් ඔයාගේම analysis එකත් එක්ක බලන්න.<br><a href="rsl-account-monitor.html" style="color:#fff">RSL Account Monitor</a> · <a href="rsl-privacy-policy.html" style="color:#fff">Privacy Policy</a> · <a href="rsl-terms.html" style="color:#fff">Terms of Service</a></footer>';
   document.getElementById("app").innerHTML=h;
   bind();
   showAlert();
