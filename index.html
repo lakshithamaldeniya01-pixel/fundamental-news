@@ -486,6 +486,41 @@ a:hover{color:#fff}
 .sessionbadge{border:1px solid #3a3a3a;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(0,0,0,.7));box-shadow:0 0 18px rgba(255,255,255,.12);color:#fff}
 .focustimes{color:#a3a3a3}.focustimes b{color:#fff}
 .preddir .pdlabel{color:#fff}
+
+/* === RSL solid black full-width (2026-12-27) === */
+:root{--bg:#050505;--surface:#111111;--surface2:#1a1a1a;--text:#fff;--dim:#a3a3a3;--border:#2b2b2b;--accent:#fff;--radius:18px}
+html,body{background:#050505!important}
+body{background-image:none!important}
+.fn-bg,.fn-radar,.fn-radar2,.fn-glow,.fn-glow2,.fn-glow3{display:none!important}
+main{width:100%!important;max-width:none!important;margin:0!important;padding:0 clamp(14px,2vw,28px) 36px!important;box-sizing:border-box;text-shadow:none!important}
+header{margin:0 calc(-1*clamp(14px,2vw,28px))!important;padding:14px clamp(14px,2vw,28px)!important;background:#0a0a0a!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid #2b2b2b!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important}
+h2,h3,.score,.bname{text-shadow:none!important}
+section{margin-top:22px!important}
+.grid4,.grid2{gap:16px!important}
+.card,.list,.calwrap,.empty{background:linear-gradient(180deg,#161616,#101010)!important;background-color:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #2b2b2b!important;border-radius:18px!important;box-shadow:0 14px 36px rgba(0,0,0,.5)!important}
+.card{padding:20px!important}
+.card:hover{transform:none!important;border-color:#4a4a4a!important;box-shadow:0 14px 36px rgba(0,0,0,.5)!important}
+.risk{background:#171204!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #6b5310!important;border-radius:18px!important;box-shadow:0 14px 36px rgba(0,0,0,.5)!important;padding:16px 20px!important}
+.notice{background:#171204!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #6b5310!important;border-radius:14px!important}
+.sessionbadge,.analystbtn,.fbtn,.detailpill,.detailrow button{background:#161616!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #3a3a3a!important;box-shadow:none!important;color:#fff!important}
+.analystbtn:hover,.fbtn:hover,.detailpill:hover,.detailrow button:hover{border-color:#fff!important;transform:none!important;box-shadow:none!important}
+.fbtn.on{background:#fff!important;color:#000!important;border-color:#fff!important}
+.dlbtn,.closebtn{background:#fff!important;background-image:none!important;color:#000!important;box-shadow:none!important}
+.dlbtn::after,.closebtn::after{display:none!important}
+.daybtn,.vol,.afpgrid,.predbox{background:#161616!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:#2b2b2b!important}
+.list>li{background:#111!important}
+.list>li:hover{background:#1a1a1a!important}
+.chip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.chip.Bullish,.chip.hit{background:#0d2818!important;color:#4ade80!important;border:1px solid #166534!important}
+.chip.Bearish,.chip.miss{background:#2a0f12!important;color:#f87171!important;border:1px solid #7f1d1d!important}
+.chip.Neutral,.chip.flat,.chip.partial{background:#2a2105!important;color:#facc15!important;border:1px solid #713f12!important}
+.chip.pending{background:#1a1a1a!important;color:#fff!important;border:1px solid #3a3a3a!important}
+.panel{background:linear-gradient(180deg,#181818,#101010)!important;background-color:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #3a3a3a!important;box-shadow:0 28px 90px rgba(0,0,0,.8)!important;text-shadow:none!important}
+.backdrop{background:rgba(0,0,0,.82)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.phead{background:#161616!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid #2b2b2b!important}
+.pfoot{background:#111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top:1px solid #2b2b2b!important}
+#splash{background:#050505!important;background-image:none!important}
+@media(max-width:640px){main{padding:0 12px 28px!important}header{margin:0 -12px!important;padding:12px!important}.card{padding:16px!important}.risk{padding:14px 16px!important}}
 </style>
 <script>/* splash only on first entry this session; refresh = no splash */try{if(sessionStorage.getItem("fnSeen")){document.documentElement.classList.add("fn-seen")}else{sessionStorage.setItem("fnSeen","1")}}catch(e){}</script>
 </head>
