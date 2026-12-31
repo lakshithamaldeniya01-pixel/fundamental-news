@@ -160,6 +160,30 @@
           "payment starts from the second month.";
     });
   });
+  /* Renew pre-fill (owner request 2026-12-31): the app's
+     Renew licence button opens this form with ?email=&tool=
+     so a renewing buyer only adds name/contact/slip. Values
+     are validated (email shape, tool whitelist) and set via
+     .value/.checked only — never auto-submits, slip stays
+     manual, and the buyer can change everything. */
+  (function prefillFromQuery() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var email = String(params.get("email") || "").trim()
+        .toLowerCase().slice(0, 120);
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        document.getElementById("email").value = email;
+      var tool = String(params.get("tool") || "").trim();
+      if (Object.prototype.hasOwnProperty.call(TOOL_PRICES, tool)) {
+        var radio = form.querySelector(
+          'input[name="tool"][value="' + tool + '"]');
+        if (radio) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event("change"));
+        }
+      }
+    } catch (e) { /* pre-fill is a convenience only */ }
+  })();
   var fileName = document.getElementById("fileName");
   function showError(msg) {
     errorBox.textContent = msg;
