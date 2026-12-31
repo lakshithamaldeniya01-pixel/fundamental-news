@@ -25,6 +25,17 @@
     border:1px solid rgba(212,175,55,.4); background:#121313; color:#fff;
     font-size:16px; outline:none; }
   input:focus { border-color:#d4af37; box-shadow:0 0 0 3px rgba(212,175,55,.18); }
+  .hint { color:#8b8474; font-size:13px; line-height:1.5; margin:6px 0 0; }
+  input[type="file"] { padding:11px 12px; font-size:14px; color:#cfc7ae;
+    cursor:pointer; }
+  input[type="file"]::file-selector-button { margin-right:12px;
+    padding:8px 14px; border:0; border-radius:8px; cursor:pointer;
+    background:linear-gradient(180deg,#f0d47a,#c9a227); color:#141005;
+    font-weight:800; font-size:13px; }
+  .file-name { display:none; margin-top:8px; color:#f0d47a;
+    font-size:13px; word-break:break-all; }
+  .file-name button { width:auto; margin:0 0 0 8px; padding:2px 9px;
+    border-radius:7px; font-size:12px; }
   button { width:100%; margin-top:24px; padding:15px; border:0; border-radius:12px;
     background:linear-gradient(180deg,#f0d47a,#c9a227); color:#141005;
     font-size:16px; font-weight:800; letter-spacing:.4px; cursor:pointer; }
@@ -59,8 +70,15 @@
       <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
       <label for="contact">Contact number</label>
       <input id="contact" name="contact" type="tel" autocomplete="tel" maxlength="24" required>
+      <label for="slip">Payment slip <span style="color:#8b8474">(optional)</span></label>
+      <input id="slip" name="slip" type="file"
+        accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+      <p class="hint">Only if you are paying now — JPG, PNG or PDF,
+        max 8 MB. Your first month is free, so no slip is needed
+        to sign up.</p>
+      <p class="file-name" id="fileName"></p>
       <input class="hp" id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button id="submitBtn" type="submit">Get my token</button>
+      <button id="submitBtn" type="submit">Submit</button>
       <div class="error" id="errorBox" role="alert"></div>
     </form>
   </section>
@@ -71,6 +89,7 @@
     <p class="token" id="tokenValue"></p>
     <p class="done-note">Setup is done <strong>in token order</strong>.<br>
       Please save or screenshot your token.</p>
+    <p class="done-note" id="slipNote" hidden><strong>Payment slip received</strong> — pending verification.</p>
     <p class="small" id="emailNote"></p>
     <p class="small">This token is for your place in the setup queue only — it is not a licence key.</p>
   </section>
@@ -78,23 +97,102 @@
 <script>
 (function () {
   var BACKEND_URL = "https://script.google.com/macros/s/AKfycbzvVn0ZC5I9inswDO5vcTkDrp4_7FivpURkkY8W6KiQrHo5zoc5dBD_H_6LyKGwjVn62w/exec";
+  var MAX_SLIP_BYTES = 8 * 1024 * 1024;
   var form = document.getElementById("signupForm");
   var btn = document.getElementById("submitBtn");
   var errorBox = document.getElementById("errorBox");
+  var slipInput = document.getElementById("slip");
+  var fileName = document.getElementById("fileName");
   function showError(msg) {
     errorBox.textContent = msg;
     errorBox.style.display = "block";
   }
+  function slipProblem(file) {
+    if (!file) return "";
+    var okType = /^(image\/jpeg|image\/png|application\/pdf)$/
+      .test(file.type || "") ||
+      /\.(jpg|jpeg|png|pdf)$/i.test(file.name || "");
+    if (!okType)
+      return "Payment slip must be a JPG, PNG or PDF file.";
+    if (file.size > MAX_SLIP_BYTES)
+      return "Payment slip is too large — max 8 MB.";
+    if (!file.size) return "That payment slip file is empty.";
+    return "";
+  }
+  function refreshFileName() {
+    var file = slipInput.files && slipInput.files[0];
+    fileName.textContent = "";
+    if (!file) { fileName.style.display = "none"; return; }
+    var size = file.size >= 1024 * 1024
+      ? (file.size / (1024 * 1024)).toFixed(1) + " MB"
+      : Math.max(1, Math.round(file.size / 1024)) + " KB";
+    fileName.appendChild(document.createTextNode(
+      file.name + " (" + size + ")"));
+    var clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "Remove";
+    clear.addEventListener("click", function () {
+      slipInput.value = "";
+      errorBox.style.display = "none";
+      refreshFileName();
+    });
+    fileName.appendChild(clear);
+    fileName.style.display = "block";
+  }
+  slipInput.addEventListener("change", function () {
+    errorBox.style.display = "none";
+    var file = slipInput.files && slipInput.files[0];
+    var problem = slipProblem(file);
+    if (problem) {
+      slipInput.value = "";
+      refreshFileName();
+      return showError(problem);
+    }
+    refreshFileName();
+  });
   function showToken(data) {
     document.getElementById("tokenValue").textContent = data.token;
-    if (data.duplicate) {
-      document.getElementById("doneTitle").textContent = "You're already in the queue";
+    if (data.duplicate && !data.slipReceived) {
+      document.getElementById("doneTitle").textContent =
+        "You're already in the queue";
     }
+    document.getElementById("slipNote").hidden = !data.slipReceived;
     document.getElementById("emailNote").textContent = data.emailSent
       ? "We also emailed this token to you." : "";
     document.getElementById("formSection").hidden = true;
     document.getElementById("doneSection").hidden = false;
     window.scrollTo(0, 0);
+  }
+  function resetBtn() {
+    btn.disabled = false;
+    btn.textContent = "Submit";
+  }
+  function send(payload) {
+    fetch(BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok && data.token) return showToken(data);
+        resetBtn();
+        var errors = {
+          bad_name: "Please enter your name.",
+          bad_email: "Please enter a valid email address.",
+          bad_contact: "Please enter a valid contact number.",
+          bad_slip_type: "Payment slip must be a JPG, PNG or PDF file.",
+          slip_too_large: "Payment slip is too large — max 8 MB.",
+          too_many_slips: "Too many slips sent today. Please try again tomorrow.",
+          slip_upload_failed: "The payment slip could not be uploaded. Please try again.",
+          unknown_action: "Signups open shortly. Please try again in a little while."
+        };
+        showError(errors[data && data.error] ||
+          "Something went wrong. Please try again.");
+      })
+      .catch(function () {
+        resetBtn();
+        showError("Could not connect. Please check your internet and try again.");
+      });
   }
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -107,33 +205,36 @@
       return showError("Please enter a valid email address.");
     if (!/^\+?\d{7,15}$/.test(contact.replace(/[\s\-().]/g, "")))
       return showError("Please enter a valid contact number.");
+    var file = slipInput.files && slipInput.files[0];
+    var problem = slipProblem(file);
+    if (problem) return showError(problem);
+    var payload = {
+      action: "releaseSignup",
+      name: name, email: email, contact: contact,
+      website: document.getElementById("website").value
+    };
     btn.disabled = true;
-    btn.textContent = "Please wait…";
-    fetch(BACKEND_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "releaseSignup",
-        name: name, email: email, contact: contact,
-        website: document.getElementById("website").value
-      })
-    }).then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data && data.ok && data.token) return showToken(data);
-        btn.disabled = false;
-        btn.textContent = "Get my token";
-        if (data && data.error === "bad_name") return showError("Please enter your name.");
-        if (data && data.error === "bad_email") return showError("Please enter a valid email address.");
-        if (data && data.error === "bad_contact") return showError("Please enter a valid contact number.");
-        if (data && data.error === "unknown_action")
-          return showError("Signups open shortly. Please try again in a little while.");
-        showError("Something went wrong. Please try again.");
-      })
-      .catch(function () {
-        btn.disabled = false;
-        btn.textContent = "Get my token";
-        showError("Could not connect. Please check your internet and try again.");
-      });
+    if (!file) {
+      btn.textContent = "Please wait…";
+      return send(payload);
+    }
+    btn.textContent = "Uploading slip…";
+    var reader = new FileReader();
+    reader.onload = function () {
+      payload.paymentSlip = {
+        fileName: file.name,
+        mimeType: file.type ||
+          (/\.pdf$/i.test(file.name) ? "application/pdf"
+            : /\.png$/i.test(file.name) ? "image/png" : "image/jpeg"),
+        base64: String(reader.result || "").split(",")[1] || ""
+      };
+      send(payload);
+    };
+    reader.onerror = function () {
+      resetBtn();
+      showError("The payment slip could not be read. Please choose it again.");
+    };
+    reader.readAsDataURL(file);
   });
 })();
 </script>
