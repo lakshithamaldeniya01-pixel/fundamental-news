@@ -91,17 +91,17 @@
       <label class="tool-option">
         <input type="radio" name="tool" value="monitor">
         <span class="tool-name">Account Monitor</span>
-        <span class="tool-price">$1.00/month</span>
+        <span class="tool-price" data-price-for="monitor">$1.00/month</span>
       </label>
       <label class="tool-option">
         <input type="radio" name="tool" value="trade_manager">
         <span class="tool-name">Trade Manager</span>
-        <span class="tool-price">$1.00/month</span>
+        <span class="tool-price" data-price-for="trade_manager">$1.00/month</span>
       </label>
       <label class="tool-option">
         <input type="radio" name="tool" value="bundle">
         <span class="tool-name">Both / Bundle</span>
-        <span class="tool-price">$1.50/month</span>
+        <span class="tool-price" data-price-for="bundle">$1.50/month</span>
       </label>
       <p class="price-summary" id="priceSummary">Select your tools —
         <strong>first month free</strong>, payment starts from the
@@ -139,6 +139,10 @@
   var btn = document.getElementById("submitBtn");
   var errorBox = document.getElementById("errorBox");
   var slipInput = document.getElementById("slip");
+  /* Prices are owner-set in the app (Admin -> Price Settings)
+     and fetched from the backend on load; the values below are
+     only the fallback if that fetch fails. The backend always
+     recomputes the expected payment server-side at signup. */
   var TOOL_PRICES = {
     monitor: ["Account Monitor", "$1.00/month"],
     trade_manager: ["Trade Manager", "$1.00/month"],
@@ -148,18 +152,56 @@
     var el = form.querySelector('input[name="tool"]:checked');
     return el ? el.value : "";
   }
+  function updatePriceSummary() {
+    var info = TOOL_PRICES[selectedTool()];
+    document.getElementById("priceSummary").innerHTML = info
+      ? "Selected: <strong>" + info[0] + " — " + info[1] +
+        "</strong><br>First month free ($0 now). Payment starts " +
+        "from the second month."
+      : "Select your tools — <strong>first month free</strong>, " +
+        "payment starts from the second month.";
+  }
   form.querySelectorAll('input[name="tool"]').forEach(function (el) {
     el.addEventListener("change", function () {
       errorBox.style.display = "none";
-      var info = TOOL_PRICES[selectedTool()];
-      document.getElementById("priceSummary").innerHTML = info
-        ? "Selected: <strong>" + info[0] + " — " + info[1] +
-          "</strong><br>First month free ($0 now). Payment starts " +
-          "from the second month."
-        : "Select your tools — <strong>first month free</strong>, " +
-          "payment starts from the second month.";
+      updatePriceSummary();
     });
   });
+  function formatPriceUsd(value) {
+    var amount = Number(value);
+    if (!isFinite(amount) || amount <= 0 || amount > 1000)
+      return "";
+    var cents = Math.round(amount * 100);
+    if (Math.abs(amount * 100 - cents) > 0.000001) return "";
+    return "$" + (cents / 100).toFixed(2) + "/month";
+  }
+  (function fetchCurrentPrices() {
+    fetch(BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "prices" })
+    }).then(function (r) { return r.json(); })
+      .then(function (data) {
+        var prices = data && data.prices ? data.prices : data;
+        if (!data || !data.ok || !prices) return;
+        var fetched = {
+          monitor: formatPriceUsd(prices.monitorMonthlyUsd),
+          trade_manager:
+            formatPriceUsd(prices.tradeManagerMonthlyUsd),
+          bundle: formatPriceUsd(prices.bundleMonthlyUsd)
+        };
+        if (!fetched.monitor || !fetched.trade_manager ||
+            !fetched.bundle) return;
+        Object.keys(fetched).forEach(function (tool) {
+          TOOL_PRICES[tool][1] = fetched[tool];
+          var label = form.querySelector(
+            '[data-price-for="' + tool + '"]');
+          if (label) label.textContent = fetched[tool];
+        });
+        updatePriceSummary();
+      })
+      .catch(function () { /* fallback prices above stay */ });
+  })();
   /* Renew pre-fill (owner request 2026-12-31): the app's
      Renew licence button opens this form with ?email=&tool=
      so a renewing buyer only adds name/contact/slip. Values
