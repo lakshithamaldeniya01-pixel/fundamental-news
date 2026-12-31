@@ -44,6 +44,23 @@
     background:rgba(180,30,30,.16); border:1px solid rgba(255,90,90,.5);
     color:#ffb3b3; line-height:1.45; font-size:14px; }
   .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .tool-option { display:flex; align-items:center; gap:12px;
+    margin:10px 0 0; padding:14px; border-radius:12px; cursor:pointer;
+    border:1px solid rgba(212,175,55,.35); background:#121313;
+    font-size:15px; letter-spacing:0; }
+  .tool-option input { width:auto; margin:0; accent-color:#d4af37;
+    transform:scale(1.25); }
+  .tool-option .tool-name { flex:1; color:#fff; font-weight:700; }
+  .tool-option .tool-price { color:#f0d47a; font-weight:800;
+    white-space:nowrap; }
+  .tool-option:has(input:checked) { border-color:#d4af37;
+    background:rgba(212,175,55,.12);
+    box-shadow:0 0 0 3px rgba(212,175,55,.15); }
+  .price-summary { margin:14px 0 0; padding:12px 14px;
+    border-radius:11px; border:1px solid rgba(212,175,55,.45);
+    background:rgba(212,175,55,.08); color:#e8e2d2;
+    line-height:1.5; font-size:14px; text-align:center; }
+  .price-summary strong { color:#f0d47a; }
   .token-label { text-align:center; color:#cfc7ae; letter-spacing:2px;
     font-size:12px; font-weight:700; margin:8px 0 8px; }
   .token { text-align:center; color:#f0d47a; font-size:52px; font-weight:800;
@@ -70,6 +87,25 @@
       <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
       <label for="contact">Contact number</label>
       <input id="contact" name="contact" type="tel" autocomplete="tel" maxlength="24" required>
+      <label>Which tools are you buying?</label>
+      <label class="tool-option">
+        <input type="radio" name="tool" value="monitor">
+        <span class="tool-name">Account Monitor</span>
+        <span class="tool-price">$1.00/month</span>
+      </label>
+      <label class="tool-option">
+        <input type="radio" name="tool" value="trade_manager">
+        <span class="tool-name">Trade Manager</span>
+        <span class="tool-price">$1.00/month</span>
+      </label>
+      <label class="tool-option">
+        <input type="radio" name="tool" value="bundle">
+        <span class="tool-name">Both / Bundle</span>
+        <span class="tool-price">$1.50/month</span>
+      </label>
+      <p class="price-summary" id="priceSummary">Select your tools —
+        <strong>first month free</strong>, payment starts from the
+        second month.</p>
       <label for="slip">Payment slip <span style="color:#8b8474">(optional)</span></label>
       <input id="slip" name="slip" type="file"
         accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
@@ -89,6 +125,7 @@
     <p class="token" id="tokenValue"></p>
     <p class="done-note">Setup is done <strong>in token order</strong>.<br>
       Please save or screenshot your token.</p>
+    <p class="done-note" id="toolsNote"></p>
     <p class="done-note" id="slipNote" hidden><strong>Payment slip received</strong> — pending verification.</p>
     <p class="small" id="emailNote"></p>
     <p class="small">This token is for your place in the setup queue only — it is not a licence key.</p>
@@ -102,6 +139,27 @@
   var btn = document.getElementById("submitBtn");
   var errorBox = document.getElementById("errorBox");
   var slipInput = document.getElementById("slip");
+  var TOOL_PRICES = {
+    monitor: ["Account Monitor", "$1.00/month"],
+    trade_manager: ["Trade Manager", "$1.00/month"],
+    bundle: ["Both / Bundle", "$1.50/month"]
+  };
+  function selectedTool() {
+    var el = form.querySelector('input[name="tool"]:checked');
+    return el ? el.value : "";
+  }
+  form.querySelectorAll('input[name="tool"]').forEach(function (el) {
+    el.addEventListener("change", function () {
+      errorBox.style.display = "none";
+      var info = TOOL_PRICES[selectedTool()];
+      document.getElementById("priceSummary").innerHTML = info
+        ? "Selected: <strong>" + info[0] + " — " + info[1] +
+          "</strong><br>First month free ($0 now). Payment starts " +
+          "from the second month."
+        : "Select your tools — <strong>first month free</strong>, " +
+          "payment starts from the second month.";
+    });
+  });
   var fileName = document.getElementById("fileName");
   function showError(msg) {
     errorBox.textContent = msg;
@@ -156,6 +214,11 @@
       document.getElementById("doneTitle").textContent =
         "You're already in the queue";
     }
+    document.getElementById("toolsNote").textContent = data.tools
+      ? "Selected tools: " + data.tools + " — " +
+        (data.monthlyPrice || "") +
+        " (first month free)"
+      : "";
     document.getElementById("slipNote").hidden = !data.slipReceived;
     document.getElementById("emailNote").textContent = data.emailSent
       ? "We also emailed this token to you." : "";
@@ -180,6 +243,7 @@
           bad_name: "Please enter your name.",
           bad_email: "Please enter a valid email address.",
           bad_contact: "Please enter a valid contact number.",
+          bad_tools: "Please select which tools you are buying.",
           bad_slip_type: "Payment slip must be a JPG, PNG or PDF file.",
           slip_too_large: "Payment slip is too large — max 8 MB.",
           too_many_slips: "Too many slips sent today. Please try again tomorrow.",
@@ -205,12 +269,15 @@
       return showError("Please enter a valid email address.");
     if (!/^\+?\d{7,15}$/.test(contact.replace(/[\s\-().]/g, "")))
       return showError("Please enter a valid contact number.");
+    var tool = selectedTool();
+    if (!tool)
+      return showError("Please select which tools you are buying.");
     var file = slipInput.files && slipInput.files[0];
     var problem = slipProblem(file);
     if (problem) return showError(problem);
     var payload = {
       action: "releaseSignup",
-      name: name, email: email, contact: contact,
+      name: name, email: email, contact: contact, tool: tool,
       website: document.getElementById("website").value
     };
     btn.disabled = true;
