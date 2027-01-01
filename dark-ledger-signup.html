@@ -66,6 +66,13 @@
   .done-note { text-align:center; color:#e8e2d2; line-height:1.6; margin:0 0 12px; }
   .done-note strong { color:#fff; }
   .small { text-align:center; color:#8b8474; font-size:13px; line-height:1.5; margin:0 0 8px; }
+  .pay-box { margin:18px 0 0; padding:14px; border-radius:12px;
+    border:1px solid rgba(212,175,55,.45);
+    background:rgba(212,175,55,.06); line-height:1.55;
+    font-size:14px; color:#e8e2d2; }
+  .pay-box h2 { margin:0 0 8px; font-size:16px; color:#f0d47a; }
+  .pay-box p { margin:4px 0; }
+  .pay-box strong { color:#fff; word-break:break-all; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -101,6 +108,18 @@
       <p class="tool-summary" id="toolSummary">Select your tools —
         <strong>first month free</strong>, payment starts from the
         second month.</p>
+      <div class="pay-box" id="paymentBox">
+        <h2>Payment details</h2>
+        <p>First month free — pay from the second month by
+          Binance or bank transfer:</p>
+        <p id="payBinance">Binance UID:
+          <strong>764241221</strong></p>
+        <p id="payBank">Name:
+          <strong>R S Lakshitha Maldeniya</strong><br>
+          Account No.: <strong>106011955607</strong><br>
+          Bank / Finance: <strong>LB Finance</strong><br>
+          Branch: <strong>Horana</strong></p>
+      </div>
       <label for="slip">Payment slip <span style="color:#8b8474">(optional)</span></label>
       <input id="slip" name="slip" type="file"
         accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
@@ -184,6 +203,38 @@
         }
       }
     } catch (e) { /* pre-fill is a convenience only */ }
+  })();
+  /* Payment details: defaults above, owner edits in app
+     Admin update them here via the backend. */
+  (function loadPaymentDetails() {
+    fetch(BACKEND_URL + "?action=paymentDetails")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var d = data && data.paymentDetails;
+        if (!d) return;
+        var esc = function (v) {
+          return String(v || "").replace(/[&<>"']/g,
+            function (c) { return {"&":"&amp;","<":"&lt;",
+              ">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
+        };
+        var bin = document.getElementById("payBinance");
+        var bank = document.getElementById("payBank");
+        bin.innerHTML = d.binanceUid
+          ? "Binance UID: <strong>" + esc(d.binanceUid) +
+            "</strong>" : "";
+        var rows = [];
+        if (d.accountName) rows.push("Name: <strong>" +
+          esc(d.accountName) + "</strong>");
+        if (d.accountNumber) rows.push("Account No.: " +
+          "<strong>" + esc(d.accountNumber) + "</strong>");
+        if (d.bankName) rows.push("Bank / Finance: " +
+          "<strong>" + esc(d.bankName) + "</strong>");
+        if (d.branch) rows.push("Branch: <strong>" +
+          esc(d.branch) + "</strong>");
+        bank.innerHTML = rows.join("<br>");
+        document.getElementById("paymentBox").hidden =
+          !d.binanceUid && !rows.length;
+      }).catch(function () { /* defaults stay */ });
   })();
   var fileName = document.getElementById("fileName");
   function showError(msg) {
