@@ -211,7 +211,7 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.hidePaymentDetails === true) {
-          document.getElementById("paymentBox").hidden = true;
+          document.getElementById("paymentBox").remove();
           return;
         }
         var d = data && data.paymentDetails;
@@ -236,8 +236,8 @@
         if (d.branch) rows.push("Branch: <strong>" +
           esc(d.branch) + "</strong>");
         bank.innerHTML = rows.join("<br>");
-        document.getElementById("paymentBox").hidden =
-          !d.binanceUid && !rows.length;
+        if (!d.binanceUid && !rows.length)
+          document.getElementById("paymentBox").remove();
       }).catch(function () { /* defaults stay */ });
   })();
   var fileName = document.getElementById("fileName");
