@@ -51,16 +51,14 @@
   .tool-option input { width:auto; margin:0; accent-color:#d4af37;
     transform:scale(1.25); }
   .tool-option .tool-name { flex:1; color:#fff; font-weight:700; }
-  .tool-option .tool-price { color:#f0d47a; font-weight:800;
-    white-space:nowrap; }
   .tool-option:has(input:checked) { border-color:#d4af37;
     background:rgba(212,175,55,.12);
     box-shadow:0 0 0 3px rgba(212,175,55,.15); }
-  .price-summary { margin:14px 0 0; padding:12px 14px;
+  .tool-summary { margin:14px 0 0; padding:12px 14px;
     border-radius:11px; border:1px solid rgba(212,175,55,.45);
     background:rgba(212,175,55,.08); color:#e8e2d2;
     line-height:1.5; font-size:14px; text-align:center; }
-  .price-summary strong { color:#f0d47a; }
+  .tool-summary strong { color:#f0d47a; }
   .token-label { text-align:center; color:#cfc7ae; letter-spacing:2px;
     font-size:12px; font-weight:700; margin:8px 0 8px; }
   .token { text-align:center; color:#f0d47a; font-size:52px; font-weight:800;
@@ -91,19 +89,16 @@
       <label class="tool-option">
         <input type="radio" name="tool" value="monitor">
         <span class="tool-name">Account Monitor</span>
-        <span class="tool-price" data-price-for="monitor">$1.00/month</span>
       </label>
       <label class="tool-option">
         <input type="radio" name="tool" value="trade_manager">
         <span class="tool-name">Trade Manager</span>
-        <span class="tool-price" data-price-for="trade_manager">$1.00/month</span>
       </label>
       <label class="tool-option">
         <input type="radio" name="tool" value="bundle">
         <span class="tool-name">Both / Bundle</span>
-        <span class="tool-price" data-price-for="bundle">$1.50/month</span>
       </label>
-      <p class="price-summary" id="priceSummary">Select your tools —
+      <p class="tool-summary" id="toolSummary">Select your tools —
         <strong>first month free</strong>, payment starts from the
         second month.</p>
       <label for="slip">Payment slip <span style="color:#8b8474">(optional)</span></label>
@@ -139,81 +134,33 @@
   var btn = document.getElementById("submitBtn");
   var errorBox = document.getElementById("errorBox");
   var slipInput = document.getElementById("slip");
-  /* Prices are owner-set in the app (Admin -> Price Settings)
-     and fetched from the backend on load; the values below are
-     only the fallback if that fetch fails. The backend always
-     recomputes the expected payment server-side at signup. */
-  var TOOL_PRICES = {
-    monitor: ["Account Monitor", "$1.00/month"],
-    trade_manager: ["Trade Manager", "$1.00/month"],
-    bundle: ["Both / Bundle", "$1.50/month"]
+  /* No prices are shown on this form (owner request
+     2027-01-01): the backend still computes the expected
+     payment server-side for the owner only. */
+  var TOOL_NAMES = {
+    monitor: "Account Monitor",
+    trade_manager: "Trade Manager",
+    bundle: "Both / Bundle"
   };
   function selectedTool() {
     var el = form.querySelector('input[name="tool"]:checked');
     return el ? el.value : "";
   }
-  var pricesHidden = false;
-  function updatePriceSummary() {
-    var info = TOOL_PRICES[selectedTool()];
-    document.getElementById("priceSummary").innerHTML = info
-      ? "Selected: <strong>" + info[0] +
-        (pricesHidden ? "" : " — " + info[1]) +
-        "</strong><br>First month free" +
-        (pricesHidden ? "" : " ($0 now)") +
-        ". Payment starts from the second month."
-      : "Select your tools — <strong>first month free</strong>, " +
+  function updateToolSummary() {
+    var name = TOOL_NAMES[selectedTool()];
+    document.getElementById("toolSummary").innerHTML = name
+      ? "Selected: <strong>" + name +
+        "</strong><br>First month free. " +
+        "Payment starts from the second month."
+      : "Select your tools \u2014 <strong>first month free</strong>, " +
         "payment starts from the second month.";
-  }
-  function hidePriceLabels() {
-    pricesHidden = true;
-    form.querySelectorAll(".tool-price").forEach(function (el) {
-      el.style.display = "none"; el.textContent = "";
-    });
-    updatePriceSummary();
   }
   form.querySelectorAll('input[name="tool"]').forEach(function (el) {
     el.addEventListener("change", function () {
       errorBox.style.display = "none";
-      updatePriceSummary();
+      updateToolSummary();
     });
   });
-  function formatPriceUsd(value) {
-    var amount = Number(value);
-    if (!isFinite(amount) || amount <= 0 || amount > 1000)
-      return "";
-    var cents = Math.round(amount * 100);
-    if (Math.abs(amount * 100 - cents) > 0.000001) return "";
-    return "$" + (cents / 100).toFixed(2) + "/month";
-  }
-  (function fetchCurrentPrices() {
-    fetch(BACKEND_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "prices", scope: "form" })
-    }).then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data && data.ok && data.hidePrices)
-          return hidePriceLabels();
-        var prices = data && data.prices ? data.prices : data;
-        if (!data || !data.ok || !prices) return;
-        var fetched = {
-          monitor: formatPriceUsd(prices.monitorMonthlyUsd),
-          trade_manager:
-            formatPriceUsd(prices.tradeManagerMonthlyUsd),
-          bundle: formatPriceUsd(prices.bundleMonthlyUsd)
-        };
-        if (!fetched.monitor || !fetched.trade_manager ||
-            !fetched.bundle) return;
-        Object.keys(fetched).forEach(function (tool) {
-          TOOL_PRICES[tool][1] = fetched[tool];
-          var label = form.querySelector(
-            '[data-price-for="' + tool + '"]');
-          if (label) label.textContent = fetched[tool];
-        });
-        updatePriceSummary();
-      })
-      .catch(function () { /* fallback prices above stay */ });
-  })();
   /* Renew pre-fill (owner request 2026-12-31): the app's
      Renew licence button opens this form with ?email=&tool=
      so a renewing buyer only adds name/contact/slip. Values
@@ -228,7 +175,7 @@
       if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
         document.getElementById("email").value = email;
       var tool = String(params.get("tool") || "").trim();
-      if (Object.prototype.hasOwnProperty.call(TOOL_PRICES, tool)) {
+      if (Object.prototype.hasOwnProperty.call(TOOL_NAMES, tool)) {
         var radio = form.querySelector(
           'input[name="tool"][value="' + tool + '"]');
         if (radio) {
@@ -294,7 +241,6 @@
     }
     document.getElementById("toolsNote").textContent = data.tools
       ? "Selected tools: " + data.tools +
-        (data.monthlyPrice ? " — " + data.monthlyPrice : "") +
         " (first month free)"
       : "";
     document.getElementById("slipNote").hidden = !data.slipReceived;
