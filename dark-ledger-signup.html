@@ -210,6 +210,10 @@
     fetch(BACKEND_URL + "?action=paymentDetails")
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        if (data && data.hidePaymentDetails === true) {
+          document.getElementById("paymentBox").hidden = true;
+          return;
+        }
         var d = data && data.paymentDetails;
         if (!d) return;
         var esc = function (v) {
