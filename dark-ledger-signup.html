@@ -51,6 +51,8 @@
   .tool-option input { width:auto; margin:0; accent-color:#d4af37;
     transform:scale(1.25); }
   .tool-option .tool-name { flex:1; color:#fff; font-weight:700; }
+  .tool-option .tool-price { color:#f0d47a; font-weight:800;
+    white-space:nowrap; font-size:14px; }
   .tool-option:has(input:checked) { border-color:#d4af37;
     background:rgba(212,175,55,.12);
     box-shadow:0 0 0 3px rgba(212,175,55,.15); }
@@ -96,14 +98,17 @@
       <label class="tool-option">
         <input type="radio" name="tool" value="monitor">
         <span class="tool-name">Account Monitor</span>
+        <span class="tool-price" data-price-for="monitorMonthlyUsd"></span>
       </label>
       <label class="tool-option">
         <input type="radio" name="tool" value="trade_manager">
         <span class="tool-name">Trade Manager</span>
+        <span class="tool-price" data-price-for="tradeManagerMonthlyUsd"></span>
       </label>
       <label class="tool-option">
         <input type="radio" name="tool" value="bundle">
         <span class="tool-name">Both / Bundle</span>
+        <span class="tool-price" data-price-for="bundleMonthlyUsd"></span>
       </label>
       <p class="tool-summary" id="toolSummary">Select your tools —
         <strong>first month free</strong>, payment starts from the
@@ -204,6 +209,23 @@
   /* Payment details: defaults above, owner edits in app
      Admin update them here via the backend. */
   (function loadPaymentDetails() {
+    fetch(BACKEND_URL + "?action=prices&scope=form")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var spans = document.querySelectorAll("[data-price-for]");
+        if (!data || data.hidePrices || !data.prices) {
+          spans.forEach(function (el) { el.remove(); });
+          return;
+        }
+        spans.forEach(function (el) {
+          var v = Number(data.prices[el.getAttribute("data-price-for")]);
+          if (v > 0) el.textContent = "$" + v.toFixed(2) + "/month";
+          else el.remove();
+        });
+      }).catch(function () {
+        document.querySelectorAll("[data-price-for]")
+          .forEach(function (el) { el.remove(); });
+      });
     fetch(BACKEND_URL + "?action=paymentDetails")
       .then(function (r) { return r.json(); })
       .then(function (data) {
