@@ -73,6 +73,8 @@
     background:rgba(212,175,55,.06); line-height:1.55;
     font-size:14px; color:#e8e2d2; }
   .pay-box h2 { margin:0 0 8px; font-size:16px; color:#f0d47a; }
+  .pay-box h3 { margin:0 0 4px; font-size:14px; color:#f0d47a; }
+  .pay-box .pay-gap { height:12px; }
   .pay-box p { margin:4px 0; }
   .pay-box strong { color:#fff; word-break:break-all; }
   [hidden] { display:none !important; }
@@ -115,15 +117,20 @@
         second month.</p>
       <div class="pay-box" id="paymentBox">
         <h2>Payment details</h2>
-        <p>First month free — pay from the second month by
-          Binance or bank transfer:</p>
-        <p id="payBinance">Binance UID:
-          <strong>764241221</strong></p>
-        <p id="payBank">Name:
-          <strong>R S Lakshitha Maldeniya</strong><br>
-          Account No.: <strong>106011955607</strong><br>
-          Bank / Finance: <strong>LB Finance</strong><br>
-          Branch: <strong>Horana</strong></p>
+        <div id="payBinanceSection">
+          <h3>Binance Payments</h3>
+          <p id="payBinance">Binance UID:
+            <strong>764241221</strong></p>
+        </div>
+        <div class="pay-gap" id="payGap"></div>
+        <div id="payBankSection">
+          <h3>Bank Transfer</h3>
+          <p id="payBank">Name:
+            <strong>R S Lakshitha Maldeniya</strong><br>
+            Account No.: <strong>106011955607</strong><br>
+            Bank / Finance: <strong>LB Finance</strong><br>
+            Branch: <strong>Horana</strong></p>
+        </div>
       </div>
       <label for="slip">Payment slip <span style="color:#8b8474">(optional)</span></label>
       <input id="slip" name="slip" type="file"
@@ -255,6 +262,14 @@
         if (d.branch) rows.push("Branch: <strong>" +
           esc(d.branch) + "</strong>");
         bank.innerHTML = rows.join("<br>");
+        if (!d.binanceUid)
+          document.getElementById("payBinanceSection").remove();
+        if (!rows.length)
+          document.getElementById("payBankSection").remove();
+        if (!d.binanceUid || !rows.length) {
+          var gap = document.getElementById("payGap");
+          if (gap) gap.remove();
+        }
         if (!d.binanceUid && !rows.length)
           document.getElementById("paymentBox").remove();
       }).catch(function () { /* defaults stay */ });
