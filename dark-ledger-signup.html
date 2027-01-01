@@ -152,14 +152,24 @@
     var el = form.querySelector('input[name="tool"]:checked');
     return el ? el.value : "";
   }
+  var pricesHidden = false;
   function updatePriceSummary() {
     var info = TOOL_PRICES[selectedTool()];
     document.getElementById("priceSummary").innerHTML = info
-      ? "Selected: <strong>" + info[0] + " — " + info[1] +
-        "</strong><br>First month free ($0 now). Payment starts " +
-        "from the second month."
+      ? "Selected: <strong>" + info[0] +
+        (pricesHidden ? "" : " — " + info[1]) +
+        "</strong><br>First month free" +
+        (pricesHidden ? "" : " ($0 now)") +
+        ". Payment starts from the second month."
       : "Select your tools — <strong>first month free</strong>, " +
         "payment starts from the second month.";
+  }
+  function hidePriceLabels() {
+    pricesHidden = true;
+    form.querySelectorAll(".tool-price").forEach(function (el) {
+      el.style.display = "none"; el.textContent = "";
+    });
+    updatePriceSummary();
   }
   form.querySelectorAll('input[name="tool"]').forEach(function (el) {
     el.addEventListener("change", function () {
@@ -182,6 +192,8 @@
       body: JSON.stringify({ action: "prices", scope: "form" })
     }).then(function (r) { return r.json(); })
       .then(function (data) {
+        if (data && data.ok && data.hidePrices)
+          return hidePriceLabels();
         var prices = data && data.prices ? data.prices : data;
         if (!data || !data.ok || !prices) return;
         var fetched = {
@@ -281,8 +293,8 @@
         "You're already in the queue";
     }
     document.getElementById("toolsNote").textContent = data.tools
-      ? "Selected tools: " + data.tools + " — " +
-        (data.monthlyPrice || "") +
+      ? "Selected tools: " + data.tools +
+        (data.monthlyPrice ? " — " + data.monthlyPrice : "") +
         " (first month free)"
       : "";
     document.getElementById("slipNote").hidden = !data.slipReceived;
